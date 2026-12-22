@@ -1,0 +1,11 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+[tool.sqlfluff.core]
+dialect = "postgres"
+rules = "ambiguous,aliasing.table,aliasing.column,structure.unused_cte,structure.using"
+exclude_rules = "ST07"
+
