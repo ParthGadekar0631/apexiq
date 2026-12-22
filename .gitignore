@@ -1,0 +1,15 @@
+.venv/
+.env
+data/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.pbi/
+*.pbix
+*.log
+.tmp/
+node_modules/
+~$*
+*.abf
+*.local
+

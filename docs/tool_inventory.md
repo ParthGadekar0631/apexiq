@@ -1,0 +1,4 @@
+# Local discovery
+Windows, Python 3.13, uv, Node, Git and authenticated gh available. Docker 28 responds with postgres:16-alpine cached. PostgreSQL 17 accepts connections on 5432, credentials untested. Desktop 2.161.851 and Excel installed. Python dependencies installed in project venv. Three concurrent worker slots with sequential role handoffs.
+GitHub, Firecrawl, Figma, browser and Windows computer use available. No exposed Context7 or Power BI Authoring MCP. Power BI skill covers online service only. Use official documentation and PBIR/TMDL files with local Desktop. Spreadsheet skill for Excel. Mermaid works offline. Remote writes, paid services and agreements require authorization.
+[OpenF1](https://openf1.org/) permits personal historical access at 3/s and 30/min. [Schema](https://openf1.org/docs/) distinguishes lane and stationary durations. No independent redistribution license assumed.
