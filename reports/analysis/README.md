@@ -31,4 +31,3 @@ Two other Suzuka visits, cars 1 and 4, are tagged because each made one visit an
 ## Strategy alternative
 
 [Model audit](strategy.json) includes every training lap, exclusion, prediction and coefficient. [Interpretation](../../docs/strategy.md) compares the same window and alternative tyre ages. Use the observed total to assess absolute fit and the paired difference to compare schedules.
-

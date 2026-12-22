@@ -57,4 +57,3 @@ erDiagram
 - v_field uses decimal middle values so strict comparisons remain exact. v_pit retains every stop, with positive measures, race benchmark, gap, flag, excess and review reason. v_scorecard joins separately aggregated results and stops by session and team. NULL team denotes field totals. Filter to one level before summing.
 - v_strategy returns one row per supported schedule. Power BI filters flow Race → Entry → Finish, Pit, Stint and Strategy. The tolerance table is disconnected. Context tables and raw laps remain upstream. Avoid fact-to-fact propagation.
 - Feed failures block replacement of that race. The run can therefore contain older valid partitions. Compare dim_race.run_id against the manifest before reporting. A changed race cascades to its dependent facts and invalidates any prior scenario. Refit before regenerating the report.
-

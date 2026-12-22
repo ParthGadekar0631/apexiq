@@ -1,0 +1,48 @@
+case,test,requirement,run,runner,suite_started_utc,fixture_or_input,expected,actual,status,seconds,evidence
+QA01,T06,FR06,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,PBIR and TMDL,three pages bind to model and fit,All assertions satisfied,PASS,0.066,tests/test_bi.py#test_three_pages_bind_to_model_and_fit
+QA02,T06,FR06,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,PBIR and TMDL,single direction model,All assertions satisfied,PASS,0.002,tests/test_bi.py#test_single_direction_model
+QA03,T06,FR06,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,PBIR and TMDL,both power query modes,All assertions satisfied,PASS,0.003,tests/test_bi.py#test_both_power_query_modes
+QA04,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,retry manifest and raw bytes,All assertions satisfied,PASS,0.038,tests/test_ingestion.py#test_retry_manifest_and_raw_bytes
+QA05,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,retry bounded[503-4],All assertions satisfied,PASS,0.012,tests/test_ingestion.py#test_retry_bounded
+QA06,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,retry bounded[403-1],All assertions satisfied,PASS,0.005,tests/test_ingestion.py#test_retry_bounded
+QA07,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,bad schema fails closed[rows0],All assertions satisfied,PASS,0.000,tests/test_ingestion.py#test_bad_schema_fails_closed
+QA08,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,bad schema fails closed[rows1],All assertions satisfied,PASS,0.000,tests/test_ingestion.py#test_bad_schema_fails_closed
+QA09,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,bad schema fails closed[rows2],All assertions satisfied,PASS,0.000,tests/test_ingestion.py#test_bad_schema_fails_closed
+QA10,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,bad schema fails closed[rows3],All assertions satisfied,PASS,0.001,tests/test_ingestion.py#test_bad_schema_fails_closed
+QA11,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,bad schema fails closed[rows4],All assertions satisfied,PASS,0.000,tests/test_ingestion.py#test_bad_schema_fails_closed
+QA12,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,duplicate and conflicting keys,All assertions satisfied,PASS,0.000,tests/test_ingestion.py#test_duplicate_and_conflicting_keys
+QA13,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,out of scope,All assertions satisfied,PASS,0.000,tests/test_ingestion.py#test_out_of_scope
+QA14,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,missing feed preserves previous snapshot,All assertions satisfied,PASS,0.262,tests/test_ingestion.py#test_missing_feed_preserves_previous_snapshot
+QA15,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,orphan not ready,All assertions satisfied,PASS,0.041,tests/test_ingestion.py#test_orphan_not_ready
+QA16,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,duration type[2.0],All assertions satisfied,PASS,0.001,tests/test_ingestion.py#test_duration_type
+QA17,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,duration type[True],All assertions satisfied,PASS,0.001,tests/test_ingestion.py#test_duration_type
+QA18,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,duration type[inf],All assertions satisfied,PASS,0.001,tests/test_ingestion.py#test_duration_type
+QA19,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,duration type[nan],All assertions satisfied,PASS,0.000,tests/test_ingestion.py#test_duration_type
+QA20,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,schema failure quarantines source,All assertions satisfied,PASS,0.038,tests/test_ingestion.py#test_schema_failure_quarantines_source
+QA21,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,rate budget carries over,All assertions satisfied,PASS,0.015,tests/test_ingestion.py#test_rate_budget_carries_over
+QA22,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,retry after,All assertions satisfied,PASS,0.000,tests/test_ingestion.py#test_retry_after
+QA23,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,mock OpenF1,resume checksums and reuses only successful payloads,All assertions satisfied,PASS,0.060,tests/test_ingestion.py#test_resume_checksums_and_reuses_only_successful_payloads
+QA24,T06,FR06,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,Suzuka delivered files,t06 published evidence,All assertions satisfied,PASS,0.014,tests/test_reconciliation.py#test_t06_published_evidence
+QA25,T05,FR05,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic pace and context,t05 no shift,All assertions satisfied,PASS,0.006,tests/test_strategy.py#test_t05_no_shift
+QA26,T05,FR05,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic pace and context,t05 expected shift,All assertions satisfied,PASS,0.003,tests/test_strategy.py#test_t05_expected_shift
+QA27,T05,FR05,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic pace and context,t05 invalid lap[-1],All assertions satisfied,PASS,0.001,tests/test_strategy.py#test_t05_invalid_lap
+QA28,T05,FR05,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic pace and context,t05 invalid lap[0],All assertions satisfied,PASS,0.001,tests/test_strategy.py#test_t05_invalid_lap
+QA29,T05,FR05,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic pace and context,t05 invalid lap[16],All assertions satisfied,PASS,0.001,tests/test_strategy.py#test_t05_invalid_lap
+QA30,T05,FR05,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic pace and context,t05 invalid lap[18.1],All assertions satisfied,PASS,0.001,tests/test_strategy.py#test_t05_invalid_lap
+QA31,T05,FR05,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic pace and context,t05 invalid lap[21],All assertions satisfied,PASS,0.001,tests/test_strategy.py#test_t05_invalid_lap
+QA32,T05,FR05,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic pace and context,t05 invalid lap[None],All assertions satisfied,PASS,0.001,tests/test_strategy.py#test_t05_invalid_lap
+QA33,T05,FR05,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic pace and context,t05 missing,All assertions satisfied,PASS,0.001,tests/test_strategy.py#test_t05_missing
+QA34,T05,FR05,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic pace and context,t05 unsafe context,All assertions satisfied,PASS,0.001,tests/test_strategy.py#test_t05_unsafe_context
+QA35,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic session 42,t01 snapshot replay,All assertions satisfied,PASS,0.437,tests/test_warehouse.py#test_t01_snapshot_replay
+QA36,T02,FR02,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic session 42,t02 starters and no fanout,All assertions satisfied,PASS,0.180,tests/test_warehouse.py#test_t02_starters_and_no_fanout
+QA37,T03,FR03,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic session 42,t03 lane only and team selection,All assertions satisfied,PASS,0.235,tests/test_warehouse.py#test_t03_lane_only_and_team_selection
+QA38,T04,FR04,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic session 42,t04 strict threshold and review,All assertions satisfied,PASS,0.281,tests/test_warehouse.py#test_t04_strict_threshold_and_review
+QA39,T03,FR03,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic session 42,unsupported benchmark[nine stops],All assertions satisfied,PASS,0.275,tests/test_warehouse.py#test_unsupported_benchmark
+QA40,T03,FR03,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic session 42,unsupported benchmark[two teams],All assertions satisfied,PASS,0.382,tests/test_warehouse.py#test_unsupported_benchmark
+QA41,T03,FR03,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic session 42,unsupported benchmark[all missing],All assertions satisfied,PASS,0.245,tests/test_warehouse.py#test_unsupported_benchmark
+QA42,T02,FR02,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic session 42,null status and disqualification,All assertions satisfied,PASS,0.211,tests/test_warehouse.py#test_null_status_and_disqualification
+QA43,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic session 42,overlap unassigned and transition check,All assertions satisfied,PASS,0.274,tests/test_warehouse.py#test_overlap_unassigned_and_transition_check
+QA44,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic session 42,late failure rolls back and retry replaces,All assertions satisfied,PASS,0.310,tests/test_warehouse.py#test_late_failure_rolls_back_and_retry_replaces
+QA45,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic session 42,unresolved and referential integrity,All assertions satisfied,PASS,0.360,tests/test_warehouse.py#test_unresolved_and_referential_integrity
+QA46,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic session 42,unknown team does not duplicate field totals,All assertions satisfied,PASS,0.202,tests/test_warehouse.py#test_unknown_team_does_not_duplicate_field_totals
+QA47,T01,FR01,QA-042550,pytest,2026-12-22T04:25:50.638966+00:00,synthetic session 42,sessions isolate driver keys and unknown control text,All assertions satisfied,PASS,0.225,tests/test_warehouse.py#test_sessions_isolate_driver_keys_and_unknown_control_text
