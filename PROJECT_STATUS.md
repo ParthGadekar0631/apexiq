@@ -14,4 +14,8 @@
 
 **Local v1 verified.** The entries above are chronological. No open release blocker. Run 20261222T041430Z-73902bcf covers 24 races with [measurement gaps](reports/analysis/README.md). T01–T06 passed under simulated review. [Evidence and defects](docs/testing/README.md).
 
-Next demonstration: open reports/powerbi/ApexIQ.pbip, refresh and use the three selections in the report guide. For a source update, close Desktop first, follow README, repeat the Excel and Desktop comparison and revise the memo. Direct PostgreSQL connector credentials and hosted CI remain untested. No remote publication authorized.
+Next demonstration: open reports/powerbi/ApexIQ.pbip, refresh and use the three selections in the report guide. For a source update, close Desktop first, follow README, repeat the Excel and Desktop comparison and revise the memo. Direct PostgreSQL import remains optional and untested. The original release was subsequently published by request. No new push was made during this review.
+
+## Follow-up verification · 2026-12-22 UTC
+
+Published commit 03fcbd8 passed hosted CI. Two tests failed on Desktop serialization in the working copy. Fixed the assertions and verified both representations. The 24-race replay, all 49 pytest cases, both linters, three Desktop pages and 180 live checks passed locally. See [recheck evidence](docs/testing/README.md#desktop-save-recheck). Existing report edits remain separate from the validation fixes. No mandatory gate is outstanding. Clear the Team filter to demonstrate all 475 starts.

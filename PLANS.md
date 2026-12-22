@@ -11,3 +11,7 @@ Each numbered step depends on the preceding data contract. Independent design an
 9. Run offline CI suite, historical tests, UAT and independent review.
 10. Rebuild, trace recommendation and audit release gates.
 Risks include quotas, incomplete context, selection bias and Desktop compatibility. Keep last valid data, disclose uncertainty, block release on missing evidence.
+
+## Desktop save follow-up · complete
+
+Reproduce local failures against the released version, verify both TMDL encodings, check existing Desktop pages and repeat T01–T06. Preserve local report edits and record compatibility checks separately from exact schema results. [Results](docs/testing/README.md#desktop-save-recheck)

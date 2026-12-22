@@ -9,3 +9,5 @@
 8. Use Suzuka all teams, McLaren and Alpine to exercise both flagged and unflagged team selections.
 9. Annual comparisons retain all positive times. Use agent-run simulated UAT without real stakeholder approval.
 10. Release the tested snapshot locally. Use McLaren as an illustrative case based on the number of races with flags. Keep the exploratory comparison separate from any claim about crew ability. Store the issue register in docs/testing instead of opening external GitHub issues.
+
+11. Preserve the Desktop save, including Ferrari and Racing Bulls on Race Overview. Validate exact field names with either quoting style. Accept omitted one-way defaults while rejecting inactive, reversed or bidirectional links. Keep strict schema validation as the default and label older-schema checks explicitly. No change to data or KPI definitions.

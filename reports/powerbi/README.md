@@ -56,3 +56,9 @@ The script uses a temporary Excel workbook to send read-only DAX queries to the 
 ## References
 
 Microsoft documents the [native report structure](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-report), [semantic model project](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-dataset), [TMDL](https://learn.microsoft.com/en-us/analysis-services/tmdl/tmdl-overview) and [external Analysis Services connectivity](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-external-tools).
+
+## Desktop save validation
+
+Clear the Team slicer to restore the all-team overview if the local save opens with Ferrari and Racing Bulls. Page selections are independent.
+
+The standard schema command requires the declared Microsoft schemas. Desktop may omit descriptor URLs, which the validator restores in memory. Use `python reports/powerbi/check_schema.py --compat` only for a separate compatibility check. After HTTP 404 it compares visualContainer 2.16 with 2.13 and report 3.5 with 3.3, checking linguisticSchemaSyncVersion separately as a nonnegative integer. Desktop diagram layout gets a local structure check. Exact validation of those two newer formats remains unavailable. Use `--root PATH` to check another extracted project without modifying the working copy.

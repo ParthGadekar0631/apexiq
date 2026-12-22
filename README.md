@@ -30,7 +30,7 @@ Open **reports/powerbi/ApexIQ.pbip** from the local project with both sibling fo
 | [![Race overview](reports/screenshots/overview.jpg)](reports/screenshots/overview.jpg) | [![Pit operations](reports/screenshots/pit.jpg)](reports/screenshots/pit.jpg) | [![Strategy review](reports/screenshots/strategy.jpg)](reports/screenshots/strategy.jpg) |
 | Select McLaren and check [48 starts and 34 podiums](reports/screenshots/mclaren.jpg). | Select Suzuka then Alpine. Gasly’s 4.8 s stop on lap 24 exceeded the 2.6 s field by 2.2 s. | Select [lap 19](reports/screenshots/lap19.jpg). The sensitivity range spans zero. Lap 20 restores a zero shift. |
 
-Filters are independent by page. Change the pit threshold from the default 1.0 s to 0.5 s with Suzuka and all teams selected. The number flagged increases from three to five. The [report guide](reports/powerbi/README.md) documents measures, connections and Desktop checks.
+Filters are independent by page. If Race Overview opens with 95 starts, clear the saved Ferrari and Racing Bulls selection in Team to see all 475. Change the pit threshold from the default 1.0 s to 0.5 s with Suzuka and all teams selected. The number flagged increases from three to five. The [report guide](reports/powerbi/README.md) documents measures, connections and Desktop checks.
 
 ## How the numbers are built
 
@@ -99,7 +99,7 @@ Replace the delivery run in decision.sql after a new acquisition. Refresh and [r
 
 ## Release evidence and boundaries
 
-FR01–FR06 and T01–T06 passed local review. **47 pytest cases** passed. Three Desktop pages were refreshed and inspected. **54 KPI comparisons** across SQL, native Excel and Power BI passed, within 180 total model checks. Direct PostgreSQL mode has structural checks only. [GitHub Actions](.github/workflows/quality.yml) is configured for offline fixtures. No remote run or publication is claimed.
+FR01–FR06 and T01–T06 passed local review. **49 pytest cases** passed in the [local recheck](docs/testing/recheck.xml). Three Desktop pages were refreshed and inspected. **54 KPI comparisons** across SQL, native Excel and Power BI passed, within 180 total model checks. Direct PostgreSQL mode has structural checks only. [GitHub Actions](.github/workflows/quality.yml) is configured for offline fixtures. [GitHub Actions run 51137627298](https://github.com/ParthGadekar0631/apexiq/actions/runs/51137627298) passed for the original public commit 03fcbd8. The later validation fixes have only run locally.
 
 [Requirements](ApexIQ_Requirements.md) · [Traceability](docs/business_analysis/functional.md) · [UAT and risks](docs/business_analysis/controls.md) · [Decisions](docs/decision_log.md) · [Tool inventory](docs/tool_inventory.md) · [Status](PROJECT_STATUS.md)
 

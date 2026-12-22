@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="0" skipped="0" tests="49" time="20.553" timestamp="2026-12-22T14:55:09.128667-05:00">
+    <testcase classname="tests.test_bi" name="test_three_pages_bind_to_model_and_fit" time="0.085" />
+    <testcase classname="tests.test_bi" name="test_desktop_relationship_defaults[]" time="0.003" />
+    <testcase classname="tests.test_bi" name="test_desktop_relationship_defaults[crossFilteringBehavior: oneDirection]" time="0.002" />
+    <testcase classname="tests.test_bi" name="test_single_direction_model" time="0.002" />
+    <testcase classname="tests.test_bi" name="test_both_power_query_modes" time="0.003" />
+    <testcase classname="tests.test_ingestion" name="test_retry_manifest_and_raw_bytes" time="0.060" />
+    <testcase classname="tests.test_ingestion" name="test_retry_bounded[503-4]" time="0.021" />
+    <testcase classname="tests.test_ingestion" name="test_retry_bounded[403-1]" time="0.016" />
+    <testcase classname="tests.test_ingestion" name="test_bad_schema_fails_closed[rows0]" time="0.002" />
+    <testcase classname="tests.test_ingestion" name="test_bad_schema_fails_closed[rows1]" time="0.002" />
+    <testcase classname="tests.test_ingestion" name="test_bad_schema_fails_closed[rows2]" time="0.001" />
+    <testcase classname="tests.test_ingestion" name="test_bad_schema_fails_closed[rows3]" time="0.001" />
+    <testcase classname="tests.test_ingestion" name="test_bad_schema_fails_closed[rows4]" time="0.001" />
+    <testcase classname="tests.test_ingestion" name="test_duplicate_and_conflicting_keys" time="0.001" />
+    <testcase classname="tests.test_ingestion" name="test_out_of_scope" time="0.001" />
+    <testcase classname="tests.test_ingestion" name="test_missing_feed_preserves_previous_snapshot" time="0.335" />
+    <testcase classname="tests.test_ingestion" name="test_orphan_not_ready" time="0.060" />
+    <testcase classname="tests.test_ingestion" name="test_duration_type[2.0]" time="0.002" />
+    <testcase classname="tests.test_ingestion" name="test_duration_type[True]" time="0.001" />
+    <testcase classname="tests.test_ingestion" name="test_duration_type[inf]" time="0.001" />
+    <testcase classname="tests.test_ingestion" name="test_duration_type[nan]" time="0.001" />
+    <testcase classname="tests.test_ingestion" name="test_schema_failure_quarantines_source" time="0.056" />
+    <testcase classname="tests.test_ingestion" name="test_rate_budget_carries_over" time="0.032" />
+    <testcase classname="tests.test_ingestion" name="test_retry_after" time="0.001" />
+    <testcase classname="tests.test_ingestion" name="test_resume_checksums_and_reuses_only_successful_payloads" time="0.125" />
+    <testcase classname="tests.test_reconciliation" name="test_t06_published_evidence" time="0.037" />
+    <testcase classname="tests.test_strategy" name="test_t05_no_shift" time="0.012" />
+    <testcase classname="tests.test_strategy" name="test_t05_expected_shift" time="0.006" />
+    <testcase classname="tests.test_strategy" name="test_t05_invalid_lap[-1]" time="0.002" />
+    <testcase classname="tests.test_strategy" name="test_t05_invalid_lap[0]" time="0.002" />
+    <testcase classname="tests.test_strategy" name="test_t05_invalid_lap[16]" time="0.002" />
+    <testcase classname="tests.test_strategy" name="test_t05_invalid_lap[18.1]" time="0.002" />
+    <testcase classname="tests.test_strategy" name="test_t05_invalid_lap[21]" time="0.002" />
+    <testcase classname="tests.test_strategy" name="test_t05_invalid_lap[None]" time="0.001" />
+    <testcase classname="tests.test_strategy" name="test_t05_missing" time="0.002" />
+    <testcase classname="tests.test_strategy" name="test_t05_unsafe_context" time="0.002" />
+    <testcase classname="tests.test_warehouse" name="test_t01_snapshot_replay" time="0.591" />
+    <testcase classname="tests.test_warehouse" name="test_t02_starters_and_no_fanout" time="0.278" />
+    <testcase classname="tests.test_warehouse" name="test_t03_lane_only_and_team_selection" time="0.279" />
+    <testcase classname="tests.test_warehouse" name="test_t04_strict_threshold_and_review" time="0.280" />
+    <testcase classname="tests.test_warehouse" name="test_unsupported_benchmark[nine_stops]" time="0.268" />
+    <testcase classname="tests.test_warehouse" name="test_unsupported_benchmark[two_teams]" time="0.272" />
+    <testcase classname="tests.test_warehouse" name="test_unsupported_benchmark[all_missing]" time="0.256" />
+    <testcase classname="tests.test_warehouse" name="test_null_status_and_disqualification" time="0.248" />
+    <testcase classname="tests.test_warehouse" name="test_overlap_unassigned_and_transition_check" time="0.253" />
+    <testcase classname="tests.test_warehouse" name="test_late_failure_rolls_back_and_retry_replaces" time="0.383" />
+    <testcase classname="tests.test_warehouse" name="test_unresolved_and_referential_integrity" time="0.211" />
+    <testcase classname="tests.test_warehouse" name="test_unknown_team_does_not_duplicate_field_totals" time="0.264" />
+    <testcase classname="tests.test_warehouse" name="test_sessions_isolate_driver_keys_and_unknown_control_text" time="0.296" />
+  </testsuite>
+</testsuites>

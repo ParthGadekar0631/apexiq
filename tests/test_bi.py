@@ -4,6 +4,8 @@ import json
 import re
 from itertools import combinations
 
+import pytest
+
 from src.bi import MODEL, REPORT, TABLES, columns, m_query
 
 
@@ -35,7 +37,13 @@ def test_three_pages_bind_to_model_and_fit():
                     name = field["Property"]
                     bindings.add((table, name))
                     tmdl = (MODEL / f"tables/{table}.tmdl").read_text(encoding="utf-8")
-                    assert f"{kind.lower()} '{name}'" in tmdl
+                    # Desktop removes optional quotes on simple identifiers.
+                    identifier = re.escape(name)
+                    assert re.search(
+                        rf"^[ \t]+{kind.lower()} (?:'{identifier}'|{identifier})(?=[ \t]*=|[ \t]*$)",
+                        tmdl,
+                        re.MULTILINE,
+                    ), (table, kind, name)
         for (x, y, r, b), (x2, y2, r2, b2) in combinations(rects, 2):
             assert r <= x2 or r2 <= x or b <= y2 or b2 <= y
     assert names == ["Race Overview", "Pit Operations", "Strategy Review"]
@@ -48,16 +56,33 @@ def test_three_pages_bind_to_model_and_fit():
     } <= bindings
 
 
+def parse_links(tmdl):
+    links = []
+    for block in re.split(r"(?m)^relationship ", tmdl)[1:]:
+        properties = dict(re.findall(r"(?m)^\s*(\w+):[ \t]*(.+)$", block))
+        # Desktop omits the single-direction default when serializing.
+        assert properties.get("crossFilteringBehavior", "oneDirection") == "oneDirection"
+        assert properties.get("isActive", "true") == "true"
+        child, key = properties["fromColumn"].split(".")
+        parent, target = properties["toColumn"].split(".")
+        assert key == target
+        links.append((child, key, parent))
+    return links
+
+
+@pytest.mark.parametrize("direction", ["", "crossFilteringBehavior: oneDirection"])
+def test_desktop_relationship_defaults(direction):
+    link = "relationship example\n\tfromColumn: Entry.session_key\n\ttoColumn: Race.session_key\n"
+    assert parse_links(link + direction) == [("Entry", "session_key", "Race")]
+    for invalid in ("crossFilteringBehavior: bothDirections", "isActive: false"):
+        with pytest.raises(AssertionError):
+            parse_links(link + invalid)
+
+
 def test_single_direction_model():
-    tmdl = (MODEL / "relationships.tmdl").read_text()
-    links = set(
-        re.findall(
-            r"fromColumn: (\w+)\.(\w+)\s+toColumn: (\w+)\.\2\s+crossFilteringBehavior: oneDirection",
-            tmdl,
-        )
-    )
-    assert tmdl.count("relationship ") == len(links) == 5
-    assert links == {
+    links = parse_links((MODEL / "relationships.tmdl").read_text())
+    assert len(links) == 5
+    assert set(links) == {
         ("Entry", "session_key", "Race"),
         *((n, "entry_id", "Entry") for n in ("Finish", "Pit", "Strategy", "Stint")),
     }
