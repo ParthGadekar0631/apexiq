@@ -11,3 +11,4 @@ requests==2.34.2
 ruff==0.17.8
 scipy==1.18.1
 sqlfluff==4.6.1
+pywin32==312; sys_platform == 'win32'

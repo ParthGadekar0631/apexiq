@@ -172,3 +172,27 @@ def test_retry_after():
     assert api.retry_after("120") == 120
     assert api.retry_after("invalid") == 61
     assert api.retry_after("Tue, 15 Nov 1994 12:45:26 GMT") == 61
+
+
+def test_resume_checksums_and_reuses_only_successful_payloads(client, tmp_path):
+    replies = list(feeds())
+    client.http.get.side_effect = [replies[0], reply({}, 403)]
+    with pytest.raises(requests.HTTPError):
+        client.race(42)
+    saved = client.base / "42/drivers.json"
+    assert saved.read_bytes() == replies[0].content
+    resumed = api.Client(root=tmp_path, resume=client.run_id)
+    resumed.http.get = Mock(side_effect=replies[1:])
+    resumed.race(42)
+    assert resumed.http.get.call_count == len(replies) - 1
+    assert resumed.http.get.call_args_list[0].args[0].endswith("/session_result")
+    assert (saved.parent / "ready").exists()
+    prior = resumed.manifest.read_bytes()
+    verified = api.Client(root=tmp_path, resume=resumed.run_id)
+    verified.http.get = Mock(side_effect=AssertionError("Unexpected HTTP call"))
+    verified.race(42)
+    assert verified.manifest.read_bytes() == prior
+    saved.write_bytes(saved.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        verified.race(42)
+    verified.http.get.assert_not_called()

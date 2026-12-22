@@ -1,0 +1,1071 @@
+{
+  "session_key": 10006,
+  "run_id": "20261222T041430Z-73902bcf",
+  "full_name": "Oscar PIASTRI",
+  "pit_loss": 20.0,
+  "weather_samples": 140,
+  "control_messages": 25,
+  "laps": [
+    {
+      "lap": 1,
+      "compound": "MEDIUM",
+      "seconds": 96.851,
+      "age": 1,
+      "excluded": "standing start"
+    },
+    {
+      "lap": 2,
+      "compound": "MEDIUM",
+      "seconds": 94.084,
+      "age": 2,
+      "excluded": null
+    },
+    {
+      "lap": 3,
+      "compound": "MEDIUM",
+      "seconds": 94.042,
+      "age": 3,
+      "excluded": null
+    },
+    {
+      "lap": 4,
+      "compound": "MEDIUM",
+      "seconds": 93.699,
+      "age": 4,
+      "excluded": null
+    },
+    {
+      "lap": 5,
+      "compound": "MEDIUM",
+      "seconds": 93.967,
+      "age": 5,
+      "excluded": null
+    },
+    {
+      "lap": 6,
+      "compound": "MEDIUM",
+      "seconds": 93.831,
+      "age": 6,
+      "excluded": null
+    },
+    {
+      "lap": 7,
+      "compound": "MEDIUM",
+      "seconds": 93.849,
+      "age": 7,
+      "excluded": null
+    },
+    {
+      "lap": 8,
+      "compound": "MEDIUM",
+      "seconds": 93.772,
+      "age": 8,
+      "excluded": null
+    },
+    {
+      "lap": 9,
+      "compound": "MEDIUM",
+      "seconds": 93.59,
+      "age": 9,
+      "excluded": null
+    },
+    {
+      "lap": 10,
+      "compound": "MEDIUM",
+      "seconds": 94.175,
+      "age": 10,
+      "excluded": null
+    },
+    {
+      "lap": 11,
+      "compound": "MEDIUM",
+      "seconds": 93.479,
+      "age": 11,
+      "excluded": null
+    },
+    {
+      "lap": 12,
+      "compound": "MEDIUM",
+      "seconds": 93.334,
+      "age": 12,
+      "excluded": null
+    },
+    {
+      "lap": 13,
+      "compound": "MEDIUM",
+      "seconds": 93.253,
+      "age": 13,
+      "excluded": null
+    },
+    {
+      "lap": 14,
+      "compound": "MEDIUM",
+      "seconds": 93.56,
+      "age": 14,
+      "excluded": null
+    },
+    {
+      "lap": 15,
+      "compound": "MEDIUM",
+      "seconds": 93.361,
+      "age": 15,
+      "excluded": null
+    },
+    {
+      "lap": 16,
+      "compound": "MEDIUM",
+      "seconds": 93.572,
+      "age": 16,
+      "excluded": null
+    },
+    {
+      "lap": 17,
+      "compound": "MEDIUM",
+      "seconds": 93.667,
+      "age": 17,
+      "excluded": null
+    },
+    {
+      "lap": 18,
+      "compound": "MEDIUM",
+      "seconds": 93.66,
+      "age": 18,
+      "excluded": null
+    },
+    {
+      "lap": 19,
+      "compound": "MEDIUM",
+      "seconds": 93.435,
+      "age": 19,
+      "excluded": null
+    },
+    {
+      "lap": 20,
+      "compound": "MEDIUM",
+      "seconds": 95.359,
+      "age": 20,
+      "excluded": "in-lap"
+    },
+    {
+      "lap": 21,
+      "compound": "HARD",
+      "seconds": 113.035,
+      "age": 1,
+      "excluded": "out-lap"
+    },
+    {
+      "lap": 22,
+      "compound": "HARD",
+      "seconds": 93.844,
+      "age": 2,
+      "excluded": null
+    },
+    {
+      "lap": 23,
+      "compound": "HARD",
+      "seconds": 93.017,
+      "age": 3,
+      "excluded": null
+    },
+    {
+      "lap": 24,
+      "compound": "HARD",
+      "seconds": 92.386,
+      "age": 4,
+      "excluded": null
+    },
+    {
+      "lap": 25,
+      "compound": "HARD",
+      "seconds": 92.399,
+      "age": 5,
+      "excluded": null
+    },
+    {
+      "lap": 26,
+      "compound": "HARD",
+      "seconds": 92.44,
+      "age": 6,
+      "excluded": null
+    },
+    {
+      "lap": 27,
+      "compound": "HARD",
+      "seconds": 92.435,
+      "age": 7,
+      "excluded": null
+    },
+    {
+      "lap": 28,
+      "compound": "HARD",
+      "seconds": 92.142,
+      "age": 8,
+      "excluded": null
+    },
+    {
+      "lap": 29,
+      "compound": "HARD",
+      "seconds": 92.181,
+      "age": 9,
+      "excluded": null
+    },
+    {
+      "lap": 30,
+      "compound": "HARD",
+      "seconds": 92.047,
+      "age": 10,
+      "excluded": null
+    },
+    {
+      "lap": 31,
+      "compound": "HARD",
+      "seconds": 92.001,
+      "age": 11,
+      "excluded": null
+    },
+    {
+      "lap": 32,
+      "compound": "HARD",
+      "seconds": 91.828,
+      "age": 12,
+      "excluded": null
+    },
+    {
+      "lap": 33,
+      "compound": "HARD",
+      "seconds": 91.432,
+      "age": 13,
+      "excluded": null
+    },
+    {
+      "lap": 34,
+      "compound": "HARD",
+      "seconds": 91.681,
+      "age": 14,
+      "excluded": null
+    },
+    {
+      "lap": 35,
+      "compound": "HARD",
+      "seconds": 91.854,
+      "age": 15,
+      "excluded": null
+    },
+    {
+      "lap": 36,
+      "compound": "HARD",
+      "seconds": 91.615,
+      "age": 16,
+      "excluded": null
+    },
+    {
+      "lap": 37,
+      "compound": "HARD",
+      "seconds": 91.616,
+      "age": 17,
+      "excluded": null
+    },
+    {
+      "lap": 38,
+      "compound": "HARD",
+      "seconds": 91.762,
+      "age": 18,
+      "excluded": null
+    },
+    {
+      "lap": 39,
+      "compound": "HARD",
+      "seconds": 91.631,
+      "age": 19,
+      "excluded": null
+    },
+    {
+      "lap": 40,
+      "compound": "HARD",
+      "seconds": 91.475,
+      "age": 20,
+      "excluded": null
+    },
+    {
+      "lap": 41,
+      "compound": "HARD",
+      "seconds": 91.565,
+      "age": 21,
+      "excluded": null
+    },
+    {
+      "lap": 42,
+      "compound": "HARD",
+      "seconds": 91.33,
+      "age": 22,
+      "excluded": null
+    },
+    {
+      "lap": 43,
+      "compound": "HARD",
+      "seconds": 91.42,
+      "age": 23,
+      "excluded": null
+    },
+    {
+      "lap": 44,
+      "compound": "HARD",
+      "seconds": 91.875,
+      "age": 24,
+      "excluded": null
+    },
+    {
+      "lap": 45,
+      "compound": "HARD",
+      "seconds": 91.551,
+      "age": 25,
+      "excluded": null
+    },
+    {
+      "lap": 46,
+      "compound": "HARD",
+      "seconds": 91.284,
+      "age": 26,
+      "excluded": null
+    },
+    {
+      "lap": 47,
+      "compound": "HARD",
+      "seconds": 91.222,
+      "age": 27,
+      "excluded": null
+    },
+    {
+      "lap": 48,
+      "compound": "HARD",
+      "seconds": 91.109,
+      "age": 28,
+      "excluded": null
+    },
+    {
+      "lap": 49,
+      "compound": "HARD",
+      "seconds": 91.841,
+      "age": 29,
+      "excluded": null
+    },
+    {
+      "lap": 50,
+      "compound": "HARD",
+      "seconds": 91.544,
+      "age": 30,
+      "excluded": null
+    },
+    {
+      "lap": 51,
+      "compound": "HARD",
+      "seconds": 91.139,
+      "age": 31,
+      "excluded": null
+    },
+    {
+      "lap": 52,
+      "compound": "HARD",
+      "seconds": 91.201,
+      "age": 32,
+      "excluded": null
+    },
+    {
+      "lap": 53,
+      "compound": "HARD",
+      "seconds": 91.039,
+      "age": 33,
+      "excluded": null
+    }
+  ],
+  "comparisons": [
+    {
+      "entry_id": 10006081,
+      "actual_lap": 20,
+      "alternative_lap": 18,
+      "compound_a": "MEDIUM",
+      "compound_b": "HARD",
+      "n_a": 18,
+      "n_b": 32,
+      "observed": 954.374,
+      "baseline": 950.0413318396312,
+      "alternative": 948.0351118381332,
+      "delta": 2.0062200014980363,
+      "error_s": -4.332668160368826,
+      "low_s": 0.6062200014980361,
+      "high_s": 3.4062200014980366,
+      "warning": "Extrapolation: HARD age 1, MEDIUM age 20",
+      "status": "Available",
+      "window_start": 16,
+      "window_end": 25,
+      "models": {
+        "MEDIUM": {
+          "n": 18,
+          "slope": -0.03285448916408672,
+          "intercept": 94.02997213622291,
+          "min_age": 2,
+          "max_age": 19,
+          "r_squared": 0.4285452429569196
+        },
+        "HARD": {
+          "n": 32,
+          "slope": -0.05242155425219944,
+          "intercept": 92.72693969941349,
+          "min_age": 2,
+          "max_age": 33,
+          "r_squared": 0.687781120385021
+        }
+      },
+      "affected": 7,
+      "schedule": [
+        {
+          "lap": 16,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 16,
+            "pace": 93.50430030959753
+          },
+          "alt": {
+            "compound": "MEDIUM",
+            "age": 16,
+            "pace": 93.50430030959753
+          }
+        },
+        {
+          "lap": 17,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 17,
+            "pace": 93.47144582043343
+          },
+          "alt": {
+            "compound": "MEDIUM",
+            "age": 17,
+            "pace": 93.47144582043343
+          }
+        },
+        {
+          "lap": 18,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 18,
+            "pace": 93.43859133126935
+          },
+          "alt": {
+            "compound": "MEDIUM",
+            "age": 18,
+            "pace": 93.43859133126935
+          }
+        },
+        {
+          "lap": 19,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 19,
+            "pace": 93.40573684210526
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 1,
+            "pace": 92.67451814516129
+          }
+        },
+        {
+          "lap": 20,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 20,
+            "pace": 93.37288235294118
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 2,
+            "pace": 92.6220965909091
+          }
+        },
+        {
+          "lap": 21,
+          "base": {
+            "compound": "HARD",
+            "age": 1,
+            "pace": 92.67451814516129
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 3,
+            "pace": 92.56967503665689
+          }
+        },
+        {
+          "lap": 22,
+          "base": {
+            "compound": "HARD",
+            "age": 2,
+            "pace": 92.6220965909091
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 4,
+            "pace": 92.5172534824047
+          }
+        },
+        {
+          "lap": 23,
+          "base": {
+            "compound": "HARD",
+            "age": 3,
+            "pace": 92.56967503665689
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 5,
+            "pace": 92.46483192815249
+          }
+        },
+        {
+          "lap": 24,
+          "base": {
+            "compound": "HARD",
+            "age": 4,
+            "pace": 92.5172534824047
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 6,
+            "pace": 92.4124103739003
+          }
+        },
+        {
+          "lap": 25,
+          "base": {
+            "compound": "HARD",
+            "age": 5,
+            "pace": 92.46483192815249
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 7,
+            "pace": 92.3599888196481
+          }
+        }
+      ],
+      "sign_reverses": false
+    },
+    {
+      "entry_id": 10006081,
+      "actual_lap": 20,
+      "alternative_lap": 19,
+      "compound_a": "MEDIUM",
+      "compound_b": "HARD",
+      "n_a": 18,
+      "n_b": 32,
+      "observed": 954.374,
+      "baseline": 950.0413318396312,
+      "alternative": 949.0808598605903,
+      "delta": 0.9604719790409035,
+      "error_s": -4.332668160368826,
+      "low_s": -0.23952802095909664,
+      "high_s": 2.1604719790409037,
+      "warning": "Extrapolation: MEDIUM age 20, HARD age 1",
+      "status": "Available",
+      "window_start": 16,
+      "window_end": 25,
+      "models": {
+        "MEDIUM": {
+          "n": 18,
+          "slope": -0.03285448916408672,
+          "intercept": 94.02997213622291,
+          "min_age": 2,
+          "max_age": 19,
+          "r_squared": 0.4285452429569196
+        },
+        "HARD": {
+          "n": 32,
+          "slope": -0.05242155425219944,
+          "intercept": 92.72693969941349,
+          "min_age": 2,
+          "max_age": 33,
+          "r_squared": 0.687781120385021
+        }
+      },
+      "affected": 6,
+      "schedule": [
+        {
+          "lap": 16,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 16,
+            "pace": 93.50430030959753
+          },
+          "alt": {
+            "compound": "MEDIUM",
+            "age": 16,
+            "pace": 93.50430030959753
+          }
+        },
+        {
+          "lap": 17,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 17,
+            "pace": 93.47144582043343
+          },
+          "alt": {
+            "compound": "MEDIUM",
+            "age": 17,
+            "pace": 93.47144582043343
+          }
+        },
+        {
+          "lap": 18,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 18,
+            "pace": 93.43859133126935
+          },
+          "alt": {
+            "compound": "MEDIUM",
+            "age": 18,
+            "pace": 93.43859133126935
+          }
+        },
+        {
+          "lap": 19,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 19,
+            "pace": 93.40573684210526
+          },
+          "alt": {
+            "compound": "MEDIUM",
+            "age": 19,
+            "pace": 93.40573684210526
+          }
+        },
+        {
+          "lap": 20,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 20,
+            "pace": 93.37288235294118
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 1,
+            "pace": 92.67451814516129
+          }
+        },
+        {
+          "lap": 21,
+          "base": {
+            "compound": "HARD",
+            "age": 1,
+            "pace": 92.67451814516129
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 2,
+            "pace": 92.6220965909091
+          }
+        },
+        {
+          "lap": 22,
+          "base": {
+            "compound": "HARD",
+            "age": 2,
+            "pace": 92.6220965909091
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 3,
+            "pace": 92.56967503665689
+          }
+        },
+        {
+          "lap": 23,
+          "base": {
+            "compound": "HARD",
+            "age": 3,
+            "pace": 92.56967503665689
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 4,
+            "pace": 92.5172534824047
+          }
+        },
+        {
+          "lap": 24,
+          "base": {
+            "compound": "HARD",
+            "age": 4,
+            "pace": 92.5172534824047
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 5,
+            "pace": 92.46483192815249
+          }
+        },
+        {
+          "lap": 25,
+          "base": {
+            "compound": "HARD",
+            "age": 5,
+            "pace": 92.46483192815249
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 6,
+            "pace": 92.4124103739003
+          }
+        }
+      ],
+      "sign_reverses": true
+    },
+    {
+      "entry_id": 10006081,
+      "actual_lap": 20,
+      "alternative_lap": 17,
+      "compound_a": "MEDIUM",
+      "compound_b": "HARD",
+      "n_a": 18,
+      "n_b": 32,
+      "observed": 954.374,
+      "baseline": 950.0413318396312,
+      "alternative": 946.9040877722597,
+      "delta": 3.137244067371512,
+      "error_s": -4.332668160368826,
+      "low_s": 1.5372440673715118,
+      "high_s": 4.7372440673715115,
+      "warning": "Extrapolation: HARD age 1, MEDIUM age 20",
+      "status": "Available",
+      "window_start": 16,
+      "window_end": 25,
+      "models": {
+        "MEDIUM": {
+          "n": 18,
+          "slope": -0.03285448916408672,
+          "intercept": 94.02997213622291,
+          "min_age": 2,
+          "max_age": 19,
+          "r_squared": 0.4285452429569196
+        },
+        "HARD": {
+          "n": 32,
+          "slope": -0.05242155425219944,
+          "intercept": 92.72693969941349,
+          "min_age": 2,
+          "max_age": 33,
+          "r_squared": 0.687781120385021
+        }
+      },
+      "affected": 8,
+      "schedule": [
+        {
+          "lap": 16,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 16,
+            "pace": 93.50430030959753
+          },
+          "alt": {
+            "compound": "MEDIUM",
+            "age": 16,
+            "pace": 93.50430030959753
+          }
+        },
+        {
+          "lap": 17,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 17,
+            "pace": 93.47144582043343
+          },
+          "alt": {
+            "compound": "MEDIUM",
+            "age": 17,
+            "pace": 93.47144582043343
+          }
+        },
+        {
+          "lap": 18,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 18,
+            "pace": 93.43859133126935
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 1,
+            "pace": 92.67451814516129
+          }
+        },
+        {
+          "lap": 19,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 19,
+            "pace": 93.40573684210526
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 2,
+            "pace": 92.6220965909091
+          }
+        },
+        {
+          "lap": 20,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 20,
+            "pace": 93.37288235294118
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 3,
+            "pace": 92.56967503665689
+          }
+        },
+        {
+          "lap": 21,
+          "base": {
+            "compound": "HARD",
+            "age": 1,
+            "pace": 92.67451814516129
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 4,
+            "pace": 92.5172534824047
+          }
+        },
+        {
+          "lap": 22,
+          "base": {
+            "compound": "HARD",
+            "age": 2,
+            "pace": 92.6220965909091
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 5,
+            "pace": 92.46483192815249
+          }
+        },
+        {
+          "lap": 23,
+          "base": {
+            "compound": "HARD",
+            "age": 3,
+            "pace": 92.56967503665689
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 6,
+            "pace": 92.4124103739003
+          }
+        },
+        {
+          "lap": 24,
+          "base": {
+            "compound": "HARD",
+            "age": 4,
+            "pace": 92.5172534824047
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 7,
+            "pace": 92.3599888196481
+          }
+        },
+        {
+          "lap": 25,
+          "base": {
+            "compound": "HARD",
+            "age": 5,
+            "pace": 92.46483192815249
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 8,
+            "pace": 92.3075672653959
+          }
+        }
+      ],
+      "sign_reverses": false
+    },
+    {
+      "entry_id": 10006081,
+      "actual_lap": 20,
+      "alternative_lap": 20,
+      "compound_a": "MEDIUM",
+      "compound_b": "HARD",
+      "n_a": 18,
+      "n_b": 32,
+      "observed": 954.374,
+      "baseline": 950.0413318396312,
+      "alternative": 950.0413318396312,
+      "delta": 0.0,
+      "error_s": -4.332668160368826,
+      "low_s": 0.0,
+      "high_s": 0.0,
+      "warning": "Extrapolation: MEDIUM age 20, HARD age 1",
+      "status": "Available",
+      "window_start": 16,
+      "window_end": 25,
+      "models": {
+        "MEDIUM": {
+          "n": 18,
+          "slope": -0.03285448916408672,
+          "intercept": 94.02997213622291,
+          "min_age": 2,
+          "max_age": 19,
+          "r_squared": 0.4285452429569196
+        },
+        "HARD": {
+          "n": 32,
+          "slope": -0.05242155425219944,
+          "intercept": 92.72693969941349,
+          "min_age": 2,
+          "max_age": 33,
+          "r_squared": 0.687781120385021
+        }
+      },
+      "affected": 0,
+      "schedule": [
+        {
+          "lap": 16,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 16,
+            "pace": 93.50430030959753
+          },
+          "alt": {
+            "compound": "MEDIUM",
+            "age": 16,
+            "pace": 93.50430030959753
+          }
+        },
+        {
+          "lap": 17,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 17,
+            "pace": 93.47144582043343
+          },
+          "alt": {
+            "compound": "MEDIUM",
+            "age": 17,
+            "pace": 93.47144582043343
+          }
+        },
+        {
+          "lap": 18,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 18,
+            "pace": 93.43859133126935
+          },
+          "alt": {
+            "compound": "MEDIUM",
+            "age": 18,
+            "pace": 93.43859133126935
+          }
+        },
+        {
+          "lap": 19,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 19,
+            "pace": 93.40573684210526
+          },
+          "alt": {
+            "compound": "MEDIUM",
+            "age": 19,
+            "pace": 93.40573684210526
+          }
+        },
+        {
+          "lap": 20,
+          "base": {
+            "compound": "MEDIUM",
+            "age": 20,
+            "pace": 93.37288235294118
+          },
+          "alt": {
+            "compound": "MEDIUM",
+            "age": 20,
+            "pace": 93.37288235294118
+          }
+        },
+        {
+          "lap": 21,
+          "base": {
+            "compound": "HARD",
+            "age": 1,
+            "pace": 92.67451814516129
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 1,
+            "pace": 92.67451814516129
+          }
+        },
+        {
+          "lap": 22,
+          "base": {
+            "compound": "HARD",
+            "age": 2,
+            "pace": 92.6220965909091
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 2,
+            "pace": 92.6220965909091
+          }
+        },
+        {
+          "lap": 23,
+          "base": {
+            "compound": "HARD",
+            "age": 3,
+            "pace": 92.56967503665689
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 3,
+            "pace": 92.56967503665689
+          }
+        },
+        {
+          "lap": 24,
+          "base": {
+            "compound": "HARD",
+            "age": 4,
+            "pace": 92.5172534824047
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 4,
+            "pace": 92.5172534824047
+          }
+        },
+        {
+          "lap": 25,
+          "base": {
+            "compound": "HARD",
+            "age": 5,
+            "pace": 92.46483192815249
+          },
+          "alt": {
+            "compound": "HARD",
+            "age": 5,
+            "pace": 92.46483192815249
+          }
+        }
+      ],
+      "sign_reverses": false
+    }
+  ]
+}

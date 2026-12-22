@@ -1,14 +1,16 @@
 """Offline, checksum-verified replay. One transaction per session."""
 
-import os
+import argparse
 import json
+import os
 from collections import defaultdict
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
-import argparse
+
 import psycopg
 from dotenv import load_dotenv
+
 from src.ingestion import FIELDS, KEYS, validate
 
 
@@ -125,7 +127,8 @@ def transform(data, key):
                     and driver in (1, 4)
                     and row["lap_number"] == 21
                     and any(
-                        "PIT EXIT INCIDENT INVOLVING CARS 1 (VER) AND 4 (NOR)" in m["message"]
+                        "PIT EXIT INCIDENT INVOLVING CARS 1 (VER) AND 4 (NOR)"
+                        in (m["message"] or "")
                         for m in data["race_control"]
                     )
                 ):
@@ -192,11 +195,11 @@ def main():
             try:
                 data, digest = read_snapshot(folder)
                 print(folder.name, load(db, data, int(folder.name), base.name, digest))
-            except Exception as exc:
+            except (OSError, ValueError, KeyError, TypeError, StopIteration, psycopg.Error) as exc:
                 reject = Path("data/quarantine") / base.name
                 reject.mkdir(parents=True, exist_ok=True)
                 (reject / (folder.name + ".json")).write_text(
-                    json.dumps(dict(source=str(folder), reason=str(exc)))
+                    json.dumps({"source": str(folder), "reason": str(exc)})
                 )
                 errors.append((folder.name, str(exc)))
         if errors or not folders:

@@ -128,15 +128,23 @@ def validate(endpoint, rows, key):
 
 
 class Client:
-    def __init__(self, root=Path("data")):
-        self.run_id = now().strftime("%Y%m%dT%H%M%SZ") + "-" + uuid4().hex[:8]
+    def __init__(self, root=Path("data"), resume=None):
+        if resume and (
+            Path(resume).name != resume or not (root / "manifests" / (resume + ".jsonl")).is_file()
+        ):
+            raise ValueError("Unknown run")
+        self.run_id = resume or now().strftime("%Y%m%dT%H%M%SZ") + "-" + uuid4().hex[:8]
         self.base = root / "raw" / self.run_id
-        self.base.mkdir(parents=True)
+        self.base.mkdir(parents=True, exist_ok=bool(resume))
         self.manifest = root / "manifests" / (self.run_id + ".jsonl")
         self.manifest.parent.mkdir(parents=True, exist_ok=True)
         self.quarantine = root / "quarantine" / self.run_id
         self.http = requests.Session()
         self.metadata = {}
+        if resume:
+            for row in map(json.loads, self.manifest.read_text().splitlines()):
+                if row["validation"] == "passed":
+                    self.metadata[row["params"].get("session_key"), row["endpoint"]] = row
         self.history = deque(maxlen=28)
         # Carry rolling limits across sequential CLI runs (pilot followed by season).
         started, current = now(), time.monotonic()
@@ -175,6 +183,13 @@ class Client:
 
     def fetch(self, endpoint, key=None):
         folder = self.base / str(key) if key else self.base
+        if (key, endpoint) in self.metadata:
+            raw = (folder / (endpoint + ".json")).read_bytes()
+            if sha256(raw).hexdigest() != self.metadata[key, endpoint]["sha256"]:
+                raise ValueError("Resume checksum mismatch")
+            rows = json.loads(raw)
+            validate(endpoint, rows, key)
+            return rows
         folder.mkdir(exist_ok=True)
         params = {"session_key": key} if key else {"year": 2025, "session_name": "Race"}
         for attempt in range(1, 5):
@@ -240,16 +255,19 @@ class Client:
                 self.log(event)
                 self.reject(event)
                 raise ValueError(message)
-        (self.base / str(key) / "ready").touch(exist_ok=False)
+        marker = self.base / str(key) / "ready"
+        if not marker.exists():
+            marker.touch(exist_ok=False)
         LOGGER.info("Validated %d %s", key, {e: len(rows) for e, rows in feeds.items()})
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", help="2025 race session key or season")
+    parser.add_argument("--resume", help="Continue an interrupted run after checksum verification")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
-    client = Client()
+    client = Client(resume=args.resume)
     sessions = client.fetch("sessions")
     keys = list(dict.fromkeys(r["session_key"] for r in sessions if not r.get("is_cancelled")))
     if args.target != "season":
