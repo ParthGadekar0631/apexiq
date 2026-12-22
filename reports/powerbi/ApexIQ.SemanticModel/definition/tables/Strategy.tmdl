@@ -1,0 +1,142 @@
+table Strategy
+
+	measure 'Proposed lap' = IF ( ISFILTERED ( Strategy[alternative_lap] ), SELECTEDVALUE ( Strategy[alternative_lap] ), SELECTEDVALUE ( Strategy[actual_lap] ) - 2 )
+		formatString: #,0
+
+	measure 'Case title' = VAR idKey = SELECTEDVALUE ( Strategy[entry_id] ) VAR driver = LOOKUPVALUE ( Entry[full_name], Entry[entry_id], idKey ) VAR raceKey = LOOKUPVALUE ( Entry[session_key], Entry[entry_id], idKey ) RETURN IF ( ISBLANK ( idKey ), "Scenario unavailable", LOOKUPVALUE ( Race[location], Race[session_key], raceKey ) & "   /   " & driver & "   •   Lap " & SELECTEDVALUE ( Strategy[actual_lap] ) & " to " & [Proposed lap] )
+
+	measure 'Observed time' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[observed] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
+		formatString: 0.000
+
+	measure 'Baseline time' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[baseline] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
+		formatString: 0.000
+
+	measure 'Alternative time' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[alternative] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
+		formatString: 0.000
+
+	measure 'Time delta' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[delta] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
+		formatString: 0.000
+
+	measure 'Baseline error' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[error_s] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
+		formatString: 0.000
+
+	measure 'Lower bound' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[low_s] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
+		formatString: 0.000
+
+	measure 'Upper bound' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[high_s] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
+		formatString: 0.000
+
+	measure 'Availability' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[status] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
+
+	measure 'Age check' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[warning] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
+
+	measure 'Sensitivity' = IF ( ISBLANK ( [Time delta] ), "Unavailable", FORMAT ( [Lower bound], "+0.000;-0.000;0" ) & " to " & FORMAT ( [Upper bound], "+0.000;-0.000;0" ) & " s" )
+
+	measure 'Evidence' = IF ( ISBLANK ( [Time delta] ), "Unavailable • select one supported lap", [Availability] & "    /    " & COALESCE ( [Age check], "Within training range" ) )
+
+	measure 'Sample' = IF ( NOT ISBLANK ( [Time delta] ), "Laps  " & SELECTEDVALUE ( Strategy[window_start] ) & "–" & SELECTEDVALUE ( Strategy[window_end] ) & "    /    Clean laps    " & SELECTEDVALUE ( Strategy[compound_a] ) & "  " & SELECTEDVALUE ( Strategy[n_a] ) & "    •    " & SELECTEDVALUE ( Strategy[compound_b] ) & "  " & SELECTEDVALUE ( Strategy[n_b] ) )
+
+	measure 'Stint length' = VAR idKey = SELECTEDVALUE ( Strategy[entry_id] ) RETURN CALCULATE ( SUMX ( Stint, Stint[lap_end] - Stint[lap_start] + 1 ), Stint[entry_id] = idKey )
+		formatString: #,0
+
+	column 'entry_id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: entry_id
+
+	column 'actual_lap'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: actual_lap
+
+	column 'alternative_lap'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: alternative_lap
+
+	column 'compound_a'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: compound_a
+
+	column 'compound_b'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: compound_b
+
+	column 'n_a'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: n_a
+
+	column 'n_b'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: n_b
+
+	column 'observed'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: observed
+
+	column 'baseline'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: baseline
+
+	column 'alternative'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: alternative
+
+	column 'delta'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: delta
+
+	column 'error_s'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: error_s
+
+	column 'low_s'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: low_s
+
+	column 'high_s'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: high_s
+
+	column 'warning'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: warning
+
+	column 'status'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column 'window_start'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: window_start
+
+	column 'window_end'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: window_end
+
+	partition Strategy = m
+		mode: import
+		source =
+			let
+				Bytes = Binary.FromText("H4sIAAAAAAAC/62Sy0pDMRCGX+Vw1tMwl2Qu7got6KIbwVXp4ghFhGJFivj4TuvG0C60Cglh/swk/5fJek2IqOgEjEAO42q5uHtYjTDezu8X41EShmi1iNVcsWAlEXIJFcqd6gWlEaXiucHAJQ9kzmOphqOowCyrhVWdNGN3VsCifRaBlNpLCuPy4/A2ve530+F5/3IzHD0N09N2IBi+jJ4ixvQ7f5+ed9PjbpumFbhtoGeLK9iioKO3cMUWKOk6FKtRWGDFVNolthkWlmjsyBhZF6o1n4X6Ujuj64jgG+wP6OwKOi1HK25mzC0sG0BiXLMLJkYtcy7AUWldUl5Ti/VS+8/G5fg12pmS8eVfiKf5p05sPgFIeK63RQMAAA==", BinaryEncoding.Base64),
+				Rows = Json.Document(Binary.Decompress(Bytes, Compression.GZip)),
+				Raw = Table.FromRows(Rows, {"entry_id", "actual_lap", "alternative_lap", "compound_a", "compound_b", "n_a", "n_b", "observed", "baseline", "alternative", "delta", "error_s", "low_s", "high_s", "warning", "status", "window_start", "window_end"}),
+				Typed = Table.TransformColumnTypes(Raw, {{"entry_id", Int64.Type}, {"actual_lap", Int64.Type}, {"alternative_lap", Int64.Type}, {"compound_a", type text}, {"compound_b", type text}, {"n_a", Int64.Type}, {"n_b", Int64.Type}, {"observed", type number}, {"baseline", type number}, {"alternative", type number}, {"delta", type number}, {"error_s", type number}, {"low_s", type number}, {"high_s", type number}, {"warning", type text}, {"status", type text}, {"window_start", Int64.Type}, {"window_end", Int64.Type}}, "en-US")
+			in
+				Typed

@@ -1,0 +1,24 @@
+relationship 5bfbecb0-3ff6-51c9-9d8f-cbe6ae125084
+	fromColumn: Entry.session_key
+	toColumn: Race.session_key
+	crossFilteringBehavior: oneDirection
+
+relationship cd663dce-fa40-5011-a87a-468af63e2f2c
+	fromColumn: Finish.entry_id
+	toColumn: Entry.entry_id
+	crossFilteringBehavior: oneDirection
+
+relationship 0830b3c3-f21e-5f83-b55f-f363a46a1518
+	fromColumn: Pit.entry_id
+	toColumn: Entry.entry_id
+	crossFilteringBehavior: oneDirection
+
+relationship f140684e-447b-559c-845f-b7879a52cc5a
+	fromColumn: Stint.entry_id
+	toColumn: Entry.entry_id
+	crossFilteringBehavior: oneDirection
+
+relationship b62db9bf-2f3a-55e0-84b1-bd88f9dea518
+	fromColumn: Strategy.entry_id
+	toColumn: Entry.entry_id
+	crossFilteringBehavior: oneDirection

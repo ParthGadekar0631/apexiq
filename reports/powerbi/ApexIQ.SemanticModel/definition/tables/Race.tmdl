@@ -1,0 +1,72 @@
+table Race
+
+	measure 'Coverage' = CALCULATE ( COUNTROWS ( Race ) & " rounds   /   " & FORMAT ( MIN ( Race[date_start] ), "dd MMM" ) & " – " & FORMAT ( MAX ( Race[date_start] ), "dd MMM yyyy" ) & "    •    Last load  " & FORMAT ( MAX ( Race[loaded_at] ), "dd MMM yyyy HH:mm" ) & " UTC", REMOVEFILTERS ( Race ) )
+
+	measure 'Starts' = SUM ( Finish[starts] )
+		formatString: #,0
+
+	measure 'Wins' = SUM ( Finish[wins] )
+		formatString: #,0
+
+	measure 'Podiums' = SUM ( Finish[podiums] )
+		formatString: #,0
+
+	measure 'DNFs' = SUM ( Finish[dnfs] )
+		formatString: #,0
+
+	measure 'DSQs' = SUM ( Finish[dsqs] )
+		formatString: #,0
+
+	measure 'Check status' = SUM ( Finish[missing_status] )
+		formatString: #,0
+
+	measure 'Podium rate' = DIVIDE ( [Podiums], [Starts] )
+		formatString: 0.0%
+
+	measure 'DNF rate' = DIVIDE ( [DNFs], [Starts] )
+		formatString: 0.0%
+
+	column 'session_key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: session_key
+
+	column 'round_no'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: round_no
+
+	column 'location'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: location
+
+	column 'date_start'
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm:ss
+		summarizeBy: none
+		sourceColumn: date_start
+
+	column 'loaded_at'
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm:ss
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	column 'run_id'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: run_id
+
+	partition Race = m
+		mode: import
+		source =
+			let
+				Bytes = Binary.FromText("H4sIAAAAAAAC/43WzWrbQBAH8FcxOq/MzOzn5NYUWlJaKFgUmpDDxlZjEUUykhXavE5PfY68WEcxcXXqrvDJAv08q5n/+OaGHWuFqvhSt3f9NHR1oQoCsiXoEl0F5gJAPmt4vU43XYlUEs030V2AXQP64N9uIr3eQqPhuvSage62P4pbdcNBsyKjiu9xXF2Nbex2b5g8D3yF+v8Y4YV1a3KGWacxC4q0Kj5PY2zaM4Slhmr+1WnIAAQ2GVBQRAJJVd/q+zguLNLJEzxZ1gTMOUEnJyhva/Pyu199jVPbLzDgCn0O5kljsGnMe0Uwt8bPZtuv3jfHX2cNSnIVQY7G5MhiWgtBIavi3TQem24BoZTFacivIZAGTkPsFAYpKw5NF1eXcVkV2AopByPNqCmJMRiFXhWX8WE6TxaXhBViDqODNsGnGSSFTmrqu+e4cDKHykv/sTXpXmfpB7SquJbZfer74Xi2Qqkx0/LGy7FkWNIQkhaX0y4e6nFJgc6kmKx8naYkmFCyYnOI5Ychdtt+2O7j4+E8yuBLyjvKsAY2htOjzMYreWvFpmmf6mE89ovo9SW4Ck2ORhYspqeLrVU4B8ehkaCvh/uz5UrizMo0O40Zp+lko8BrMx6Hlz+xXVgo8xVyLKu10xmN71HxPF7Dtm77Li4owMyyPKA1NoNiFV6rittz7IItyWY6gcBARknBK0mMq8e+jQsGQ5I5LWMkL/WkGZa1JQ2xj939PjaLtT8vLZ8jSQYCJHsP5QFOzdM1PU8P/0oyc5ODTUJo1gHlshmQ5IUkxiY+7JthAaHkRRoCs/Y2WMcZkCx8icFP9W4X9wuIILmCT5D8aSDOgbRWc6438bFZfYzDru7GRVOASS7hk8fakU/8abr9C/cuRFoOCgAA", BinaryEncoding.Base64),
+				Rows = Json.Document(Binary.Decompress(Bytes, Compression.GZip)),
+				Raw = Table.FromRows(Rows, {"session_key", "round_no", "location", "date_start", "loaded_at", "run_id"}),
+				Utc = Table.TransformColumns(Raw, {{"date_start", each if _ is datetimezone then DateTimeZone.RemoveZone(DateTimeZone.ToUtc(_)) else _, type any}, {"loaded_at", each if _ is datetimezone then DateTimeZone.RemoveZone(DateTimeZone.ToUtc(_)) else _, type any}}),
+				Typed = Table.TransformColumnTypes(Utc, {{"session_key", Int64.Type}, {"round_no", Int64.Type}, {"location", type text}, {"date_start", type datetime}, {"loaded_at", type datetime}, {"run_id", type text}}, "en-US")
+			in
+				Typed

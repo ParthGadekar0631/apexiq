@@ -1,0 +1,58 @@
+table Finish
+
+	column 'entry_id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: entry_id
+
+	column 'position'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: position
+
+	column 'starts'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: starts
+
+	column 'wins'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: wins
+
+	column 'podiums'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: podiums
+
+	column 'dnfs'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: dnfs
+
+	column 'dsqs'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: dsqs
+
+	column 'missing_status'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: missing_status
+
+	column 'number_of_laps'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: number_of_laps
+
+	partition Finish = m
+		mode: import
+		source =
+			let
+				Bytes = Binary.FromText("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", BinaryEncoding.Base64),
+				Rows = Json.Document(Binary.Decompress(Bytes, Compression.GZip)),
+				Raw = Table.FromRows(Rows, {"entry_id", "position", "starts", "wins", "podiums", "dnfs", "dsqs", "missing_status", "number_of_laps"}),
+				Typed = Table.TransformColumnTypes(Raw, {{"entry_id", Int64.Type}, {"position", Int64.Type}, {"starts", Int64.Type}, {"wins", Int64.Type}, {"podiums", Int64.Type}, {"dnfs", Int64.Type}, {"dsqs", Int64.Type}, {"missing_status", Int64.Type}, {"number_of_laps", Int64.Type}}, "en-US")
+			in
+				Typed

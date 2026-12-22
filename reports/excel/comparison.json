@@ -1,0 +1,446 @@
+{
+  "session_key": 10006,
+  "expected": "v_scorecard",
+  "actual": "Excel formulas",
+  "passed": 54,
+  "comparisons": [
+    {
+      "team": "All teams",
+      "metric": "starts",
+      "expected": 20,
+      "actual": 20,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "wins",
+      "expected": 1,
+      "actual": 1,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "podiums",
+      "expected": 3,
+      "actual": 3,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "dnfs",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "dsqs",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "podium_rate",
+      "expected": 0.15,
+      "actual": 0.15,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "dnf_rate",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "total",
+      "expected": 21,
+      "actual": 21,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "usable",
+      "expected": 21,
+      "actual": 21,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "median_s",
+      "expected": 2.6,
+      "actual": 2.6,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "p95_s",
+      "expected": 4.7,
+      "actual": 4.7,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "lane_s",
+      "expected": 23.515,
+      "actual": 23.515,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "benchmark",
+      "expected": 2.6,
+      "actual": 2.6,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "comparable",
+      "expected": 21,
+      "actual": 21,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "slow",
+      "expected": 3,
+      "actual": 3,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "slow_rate",
+      "expected": 0.14285714285714285,
+      "actual": 0.14285714285714285,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "excess_s",
+      "expected": 8.4,
+      "actual": 8.399999999999999,
+      "difference": -1.7763568394002505e-15,
+      "status": "PASS"
+    },
+    {
+      "team": "All teams",
+      "metric": "adjusted_rate",
+      "expected": 0.15789473684210525,
+      "actual": 0.15789473684210525,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "starts",
+      "expected": 2,
+      "actual": 2,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "wins",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "podiums",
+      "expected": 2,
+      "actual": 2,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "dnfs",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "dsqs",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "podium_rate",
+      "expected": 1,
+      "actual": 1,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "dnf_rate",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "total",
+      "expected": 2,
+      "actual": 2,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "usable",
+      "expected": 2,
+      "actual": 2,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "median_s",
+      "expected": 2.2,
+      "actual": 2.2,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "p95_s",
+      "expected": 2.29,
+      "actual": 2.29,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "lane_s",
+      "expected": 23.1295,
+      "actual": 23.1295,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "benchmark",
+      "expected": 2.6,
+      "actual": 2.6,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "comparable",
+      "expected": 2,
+      "actual": 2,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "slow",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "slow_rate",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "excess_s",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "McLaren",
+      "metric": "adjusted_rate",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "starts",
+      "expected": 2,
+      "actual": 2,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "wins",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "podiums",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "dnfs",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "dsqs",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "podium_rate",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "dnf_rate",
+      "expected": 0,
+      "actual": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "total",
+      "expected": 2,
+      "actual": 2,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "usable",
+      "expected": 2,
+      "actual": 2,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "median_s",
+      "expected": 3.65,
+      "actual": 3.65,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "p95_s",
+      "expected": 4.685,
+      "actual": 4.685,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "lane_s",
+      "expected": 24.7115,
+      "actual": 24.7115,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "benchmark",
+      "expected": 2.6,
+      "actual": 2.6,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "comparable",
+      "expected": 2,
+      "actual": 2,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "slow",
+      "expected": 1,
+      "actual": 1,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "slow_rate",
+      "expected": 0.5,
+      "actual": 0.5,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "excess_s",
+      "expected": 2.2,
+      "actual": 2.1999999999999997,
+      "difference": -4.440892098500626e-16,
+      "status": "PASS"
+    },
+    {
+      "team": "Alpine",
+      "metric": "adjusted_rate",
+      "expected": 0.5,
+      "actual": 0.5,
+      "difference": 0,
+      "status": "PASS"
+    }
+  ],
+  "test": "T06",
+  "requirement": "FR06",
+  "run_id": "20261222T041430Z-73902bcf",
+  "digest": "397a1ee3aff1aeadec1742f82205ab453950640c0a9b9c7d4b2f38d6f40f71bd",
+  "engine": "Microsoft Excel 16.0 build 20625, 54 checks and change detection verified",
+  "checked_utc": "2026-12-22T04:21:15.371667+00:00"
+}

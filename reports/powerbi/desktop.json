@@ -1,0 +1,211 @@
+{
+  "timestamp": "2026-12-22T04:23:09.624506+00:00",
+  "runner": "Desktop tabular engine via Excel MSOLAP",
+  "model": {
+    "coverage": "24 rounds   /   16 Mar – 07 Dec 2025    •    Last load  22 Dec 2026 04:21 UTC",
+    "case": "Suzuka   /   Oscar PIASTRI   •   Lap 20 to 18",
+    "sample": "Laps  16–25    /    Clean laps    MEDIUM  18    •    HARD  32",
+    "range": "+0.606 to +3.406 s"
+  },
+  "session_key": 10006,
+  "scores": [
+    {
+      "run_id": "20261222T041430Z-73902bcf",
+      "selection": "All",
+      "starts": 20.0,
+      "wins": 1.0,
+      "podiums": 3.0,
+      "dnfs": 0.0,
+      "dsqs": 0.0,
+      "podium_rate": 0.15,
+      "dnf_rate": 0.0,
+      "total": 21.0,
+      "usable": 21.0,
+      "median_s": 2.6,
+      "p95_s": 4.7,
+      "lane_s": 23.515,
+      "benchmark": 2.6,
+      "comparable": 21.0,
+      "slow": 3.0,
+      "slow_rate": 0.14285714285714285,
+      "excess_s": 8.4,
+      "adjusted_rate": 0.15789473684210525
+    },
+    {
+      "run_id": "20261222T041430Z-73902bcf",
+      "selection": "McLaren",
+      "starts": 2.0,
+      "wins": 0.0,
+      "podiums": 2.0,
+      "dnfs": 0.0,
+      "dsqs": 0.0,
+      "podium_rate": 1.0,
+      "dnf_rate": 0.0,
+      "total": 2.0,
+      "usable": 2.0,
+      "median_s": 2.2,
+      "p95_s": 2.29,
+      "lane_s": 23.1295,
+      "benchmark": 2.6,
+      "comparable": 2.0,
+      "slow": 0.0,
+      "slow_rate": 0.0,
+      "excess_s": 0.0,
+      "adjusted_rate": 0.0
+    },
+    {
+      "run_id": "20261222T041430Z-73902bcf",
+      "selection": "Alpine",
+      "starts": 2.0,
+      "wins": 0.0,
+      "podiums": 0.0,
+      "dnfs": 0.0,
+      "dsqs": 0.0,
+      "podium_rate": 0.0,
+      "dnf_rate": 0.0,
+      "total": 2.0,
+      "usable": 2.0,
+      "median_s": 3.65,
+      "p95_s": 4.685,
+      "lane_s": 24.7115,
+      "benchmark": 2.6,
+      "comparable": 2.0,
+      "slow": 1.0,
+      "slow_rate": 0.5,
+      "excess_s": 2.2,
+      "adjusted_rate": 0.5
+    }
+  ],
+  "limits": [
+    {
+      "seconds": 0.5,
+      "flags": 5.0,
+      "rate": 0.23809523809523808
+    },
+    {
+      "seconds": 0.75,
+      "flags": 4.0,
+      "rate": 0.19047619047619047
+    },
+    {
+      "seconds": 1.0,
+      "flags": 3.0,
+      "rate": 0.14285714285714285
+    },
+    {
+      "seconds": 1.25,
+      "flags": 3.0,
+      "rate": 0.14285714285714285
+    },
+    {
+      "seconds": 1.5,
+      "flags": 2.0,
+      "rate": 0.09523809523809523
+    },
+    {
+      "seconds": 2.0,
+      "flags": 2.0,
+      "rate": 0.09523809523809523
+    },
+    {
+      "seconds": 3.0,
+      "flags": 0.0,
+      "rate": 0.0
+    }
+  ],
+  "defaultScenario": {
+    "lap": 18.0,
+    "status": "Available    /    Extrapolation: HARD age 1, MEDIUM age 20",
+    "observed": 954.374,
+    "baseline": 950.0413318396312,
+    "alternative": 948.0351118381332,
+    "delta": 2.0062200014980363,
+    "error_s": -4.332668160368826,
+    "low_s": 0.6062200014980361,
+    "high_s": 3.4062200014980366
+  },
+  "cases": [
+    {
+      "lap": 17.0,
+      "status": "Available    /    Extrapolation: HARD age 1, MEDIUM age 20",
+      "observed": 954.374,
+      "baseline": 950.0413318396312,
+      "alternative": 946.9040877722597,
+      "delta": 3.137244067371512,
+      "error_s": -4.332668160368826,
+      "low_s": 1.5372440673715118,
+      "high_s": 4.7372440673715115
+    },
+    {
+      "lap": 18.0,
+      "status": "Available    /    Extrapolation: HARD age 1, MEDIUM age 20",
+      "observed": 954.374,
+      "baseline": 950.0413318396312,
+      "alternative": 948.0351118381332,
+      "delta": 2.0062200014980363,
+      "error_s": -4.332668160368826,
+      "low_s": 0.6062200014980361,
+      "high_s": 3.4062200014980366
+    },
+    {
+      "lap": 19.0,
+      "status": "Available    /    Extrapolation: MEDIUM age 20, HARD age 1",
+      "observed": 954.374,
+      "baseline": 950.0413318396312,
+      "alternative": 949.0808598605903,
+      "delta": 0.9604719790409035,
+      "error_s": -4.332668160368826,
+      "low_s": -0.23952802095909664,
+      "high_s": 2.1604719790409037
+    },
+    {
+      "lap": 20.0,
+      "status": "Available    /    Extrapolation: MEDIUM age 20, HARD age 1",
+      "observed": 954.374,
+      "baseline": 950.0413318396312,
+      "alternative": 950.0413318396312,
+      "delta": 0.0,
+      "error_s": -4.332668160368826,
+      "low_s": 0.0,
+      "high_s": 0.0
+    },
+    {
+      "lap": null,
+      "status": "Unavailable • select one supported lap",
+      "observed": null,
+      "baseline": null,
+      "alternative": null,
+      "delta": null,
+      "error_s": null,
+      "low_s": null,
+      "high_s": null
+    }
+  ],
+  "timeline": [
+    {
+      "stint_number": 1.0,
+      "compound": "MEDIUM",
+      "lap_start": 1.0,
+      "lap_end": 20.0,
+      "laps": 20.0
+    },
+    {
+      "stint_number": 2.0,
+      "compound": "HARD",
+      "lap_start": 21.0,
+      "lap_end": 53.0,
+      "laps": 33.0
+    }
+  ],
+  "verification": {
+    "checks": 180,
+    "three_way_metrics": 54,
+    "excel_engine": "Microsoft Excel 16.0 build 20625, 54 checks and change detection verified",
+    "test": "T06",
+    "requirement": "FR06",
+    "status": "PASS",
+    "timing_tolerance_s": 0.01,
+    "rate_tolerance": 1e-10,
+    "count_tolerance": 0
+  }
+}

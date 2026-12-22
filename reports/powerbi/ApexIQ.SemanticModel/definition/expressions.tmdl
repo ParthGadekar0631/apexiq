@@ -1,0 +1,5 @@
+expression ServerName = "127.0.0.1:15482" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	annotation PBI_ResultType = Text
+
+expression DatabaseName = "apexiq" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	annotation PBI_ResultType = Text

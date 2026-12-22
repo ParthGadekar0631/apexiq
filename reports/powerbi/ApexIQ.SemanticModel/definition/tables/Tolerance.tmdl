@@ -1,0 +1,16 @@
+table Tolerance
+
+	column 'seconds'
+		dataType: decimal
+		formatString: 0.000
+		summarizeBy: none
+		sourceColumn: seconds
+
+	partition Tolerance = m
+		mode: import
+		source =
+			let
+				Raw = #table({"seconds"}, {{0.5}, {0.75}, {1.0}, {1.25}, {1.5}, {2.0}, {3.0}}),
+				Typed = Table.TransformColumnTypes(Raw, {{"seconds", Currency.Type}}, "en-US")
+			in
+				Typed
