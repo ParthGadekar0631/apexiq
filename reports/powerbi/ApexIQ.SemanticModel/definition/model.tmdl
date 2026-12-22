@@ -2,8 +2,15 @@ model Model
 	culture: en-US
 	defaultPowerBIDataSourceVersion: powerBI_V3
 	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
 
-	annotation __PBI_TimeIntelligenceEnabled = 0
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Race","Entry","Finish","Pit","Stint","Strategy","Tolerance","ServerName","DatabaseName"]
+
+annotation PBI_ProTooling = ["DevMode"]
 
 ref table Race
 ref table Entry
@@ -12,3 +19,6 @@ ref table Pit
 ref table Stint
 ref table Strategy
 ref table Tolerance
+
+ref cultureInfo en-US
+

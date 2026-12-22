@@ -1,5 +1,10 @@
 expression ServerName = "127.0.0.1:15482" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 669953eb-746b-454e-8a85-7457fd5a0a1c
+
 	annotation PBI_ResultType = Text
 
 expression DatabaseName = "apexiq" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e46fadee-b281-4d2e-8142-1f1cd5a9344c
+
 	annotation PBI_ResultType = Text
+

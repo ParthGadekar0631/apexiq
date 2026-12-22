@@ -1,16 +1,19 @@
 table Tolerance
+	lineageTag: 28d579dc-9378-41e5-b474-fd11a06d1d88
 
-	column 'seconds'
+	column seconds
 		dataType: decimal
 		formatString: 0.000
+		lineageTag: 1b26afb9-f45f-475d-b454-3bc342cd349f
 		summarizeBy: none
 		sourceColumn: seconds
 
 	partition Tolerance = m
 		mode: import
 		source =
-			let
-				Raw = #table({"seconds"}, {{0.5}, {0.75}, {1.0}, {1.25}, {1.5}, {2.0}, {3.0}}),
-				Typed = Table.TransformColumnTypes(Raw, {{"seconds", Currency.Type}}, "en-US")
-			in
-				Typed
+				let
+					Raw = #table({"seconds"}, {{0.5}, {0.75}, {1.0}, {1.25}, {1.5}, {2.0}, {3.0}}),
+					Typed = Table.TransformColumnTypes(Raw, {{"seconds", Currency.Type}}, "en-US")
+				in
+					Typed
+

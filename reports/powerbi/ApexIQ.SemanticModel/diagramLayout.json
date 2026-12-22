@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 387.46695027066812,
+            "y": 298.294839148505
+          },
+          "nodeIndex": "Entry",
+          "nodeLineageTag": "f85023ce-7629-4178-a6ce-2b709c186016",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 337.07663906156438,
+            "y": -50
+          },
+          "nodeIndex": "Finish",
+          "nodeLineageTag": "e02cb50f-77a8-44a2-8d19-1a5aedb1c888",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 673.92405625200854,
+            "y": 265.8622250463219
+          },
+          "nodeIndex": "Pit",
+          "nodeLineageTag": "c0623adb-8f69-4f9a-b375-52644c41f707",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 129.17210227076691
+          },
+          "nodeIndex": "Race",
+          "nodeLineageTag": "a496066d-002f-4a49-8de1-ae550db69e06",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 541.73285218148249,
+            "y": 619.122771462883
+          },
+          "nodeIndex": "Stint",
+          "nodeLineageTag": "2c6f826d-4080-4afd-9a17-0bccbbe01021",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 144.05479557860804,
+            "y": 551.48258273582917
+          },
+          "nodeIndex": "Strategy",
+          "nodeLineageTag": "a861ab76-9c92-493e-9a0a-cce940b77705",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 907.92405625200843,
+            "y": 398.74129136791464
+          },
+          "nodeIndex": "Tolerance",
+          "nodeLineageTag": "28d579dc-9378-41e5-b474-fd11a06d1d88",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

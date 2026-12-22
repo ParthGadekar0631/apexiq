@@ -1,142 +1,177 @@
 table Strategy
+	lineageTag: a861ab76-9c92-493e-9a0a-cce940b77705
 
 	measure 'Proposed lap' = IF ( ISFILTERED ( Strategy[alternative_lap] ), SELECTEDVALUE ( Strategy[alternative_lap] ), SELECTEDVALUE ( Strategy[actual_lap] ) - 2 )
 		formatString: #,0
+		lineageTag: b4193e31-3298-4142-a9f0-1292b153862c
 
 	measure 'Case title' = VAR idKey = SELECTEDVALUE ( Strategy[entry_id] ) VAR driver = LOOKUPVALUE ( Entry[full_name], Entry[entry_id], idKey ) VAR raceKey = LOOKUPVALUE ( Entry[session_key], Entry[entry_id], idKey ) RETURN IF ( ISBLANK ( idKey ), "Scenario unavailable", LOOKUPVALUE ( Race[location], Race[session_key], raceKey ) & "   /   " & driver & "   •   Lap " & SELECTEDVALUE ( Strategy[actual_lap] ) & " to " & [Proposed lap] )
+		lineageTag: cb56d575-25c1-4cf1-9f71-f99d74b9d356
 
 	measure 'Observed time' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[observed] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
 		formatString: 0.000
+		lineageTag: 087655bf-b501-47a2-a0b4-def175601e91
 
 	measure 'Baseline time' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[baseline] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
 		formatString: 0.000
+		lineageTag: e9f5f1d1-c0da-4a83-892b-436178dd233b
 
 	measure 'Alternative time' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[alternative] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
 		formatString: 0.000
+		lineageTag: a1322e06-a216-451e-a8a6-88ab17e0b69b
 
 	measure 'Time delta' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[delta] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
 		formatString: 0.000
+		lineageTag: d92a93aa-9f5f-4288-a533-b1745934de00
 
 	measure 'Baseline error' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[error_s] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
 		formatString: 0.000
+		lineageTag: a10965b6-a5e1-4ed2-bcb0-b198faf6d168
 
 	measure 'Lower bound' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[low_s] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
 		formatString: 0.000
+		lineageTag: 8fbfe385-dc7c-428f-b087-da5104f59444
 
 	measure 'Upper bound' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[high_s] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
 		formatString: 0.000
+		lineageTag: aa9b574c-4420-4793-bac5-2b5c4565ec2b
 
-	measure 'Availability' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[status] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
+	measure Availability = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[status] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
+		lineageTag: 36218657-f93f-4c71-b9b2-798f4c6a9639
 
 	measure 'Age check' = VAR pick = [Proposed lap] RETURN IF ( NOT ISBLANK ( pick ), CALCULATE ( SELECTEDVALUE ( Strategy[warning] ), KEEPFILTERS ( Strategy[alternative_lap] = pick ) ) )
+		lineageTag: 0702a317-3af2-4c58-9f69-0514b25a350e
 
-	measure 'Sensitivity' = IF ( ISBLANK ( [Time delta] ), "Unavailable", FORMAT ( [Lower bound], "+0.000;-0.000;0" ) & " to " & FORMAT ( [Upper bound], "+0.000;-0.000;0" ) & " s" )
+	measure Sensitivity = IF ( ISBLANK ( [Time delta] ), "Unavailable", FORMAT ( [Lower bound], "+0.000;-0.000;0" ) & " to " & FORMAT ( [Upper bound], "+0.000;-0.000;0" ) & " s" )
+		lineageTag: 167ce4e4-f129-493e-9c2e-7bee38def181
 
-	measure 'Evidence' = IF ( ISBLANK ( [Time delta] ), "Unavailable • select one supported lap", [Availability] & "    /    " & COALESCE ( [Age check], "Within training range" ) )
+	measure Evidence = IF ( ISBLANK ( [Time delta] ), "Unavailable • select one supported lap", [Availability] & "    /    " & COALESCE ( [Age check], "Within training range" ) )
+		lineageTag: 528073ac-9bc3-4d8e-a56f-e9b676f11336
 
-	measure 'Sample' = IF ( NOT ISBLANK ( [Time delta] ), "Laps  " & SELECTEDVALUE ( Strategy[window_start] ) & "–" & SELECTEDVALUE ( Strategy[window_end] ) & "    /    Clean laps    " & SELECTEDVALUE ( Strategy[compound_a] ) & "  " & SELECTEDVALUE ( Strategy[n_a] ) & "    •    " & SELECTEDVALUE ( Strategy[compound_b] ) & "  " & SELECTEDVALUE ( Strategy[n_b] ) )
+	measure Sample = IF ( NOT ISBLANK ( [Time delta] ), "Laps  " & SELECTEDVALUE ( Strategy[window_start] ) & "–" & SELECTEDVALUE ( Strategy[window_end] ) & "    /    Clean laps    " & SELECTEDVALUE ( Strategy[compound_a] ) & "  " & SELECTEDVALUE ( Strategy[n_a] ) & "    •    " & SELECTEDVALUE ( Strategy[compound_b] ) & "  " & SELECTEDVALUE ( Strategy[n_b] ) )
+		lineageTag: c64d3e09-25b2-4ed5-a0e5-1ba85096b6b5
 
 	measure 'Stint length' = VAR idKey = SELECTEDVALUE ( Strategy[entry_id] ) RETURN CALCULATE ( SUMX ( Stint, Stint[lap_end] - Stint[lap_start] + 1 ), Stint[entry_id] = idKey )
 		formatString: #,0
+		lineageTag: d45dd936-92e4-44a8-93ff-dd578c45152d
 
-	column 'entry_id'
+	column entry_id
 		dataType: int64
 		isHidden
+		lineageTag: cc58e6e1-3568-4603-ab80-75174735a942
 		summarizeBy: none
 		sourceColumn: entry_id
 
-	column 'actual_lap'
+	column actual_lap
 		dataType: int64
+		lineageTag: 2ee225e4-ec8d-4454-9de5-03c5451e0a15
 		summarizeBy: none
 		sourceColumn: actual_lap
 
-	column 'alternative_lap'
+	column alternative_lap
 		dataType: int64
+		lineageTag: b26cd3be-724d-4725-8456-2048cd1f1bec
 		summarizeBy: none
 		sourceColumn: alternative_lap
 
-	column 'compound_a'
+	column compound_a
 		dataType: string
+		lineageTag: a586e035-2a70-4958-86ed-48def4b32c83
 		summarizeBy: none
 		sourceColumn: compound_a
 
-	column 'compound_b'
+	column compound_b
 		dataType: string
+		lineageTag: 648b54a7-ecc3-4dbe-aeb4-a53a86ceda27
 		summarizeBy: none
 		sourceColumn: compound_b
 
-	column 'n_a'
+	column n_a
 		dataType: int64
+		lineageTag: 57e8f0d7-1e3a-46c0-9905-0df1626b2769
 		summarizeBy: none
 		sourceColumn: n_a
 
-	column 'n_b'
+	column n_b
 		dataType: int64
+		lineageTag: 135eb2a5-ca9f-4035-bace-aa003e99d95c
 		summarizeBy: none
 		sourceColumn: n_b
 
-	column 'observed'
+	column observed
 		dataType: double
+		lineageTag: 845a881c-6014-4302-a9f4-561e6a1b2768
 		summarizeBy: none
 		sourceColumn: observed
 
-	column 'baseline'
+	column baseline
 		dataType: double
+		lineageTag: 6714e16a-8d2a-4fcb-85c8-c078fd498a5d
 		summarizeBy: none
 		sourceColumn: baseline
 
-	column 'alternative'
+	column alternative
 		dataType: double
+		lineageTag: 119f29de-96ca-4658-855d-169ad98a9218
 		summarizeBy: none
 		sourceColumn: alternative
 
-	column 'delta'
+	column delta
 		dataType: double
+		lineageTag: b7c4b2f0-596d-46da-8ebd-83ba8f2db014
 		summarizeBy: none
 		sourceColumn: delta
 
-	column 'error_s'
+	column error_s
 		dataType: double
+		lineageTag: 39204e6d-f5a2-4c9a-9b2e-d7dce5b1104c
 		summarizeBy: none
 		sourceColumn: error_s
 
-	column 'low_s'
+	column low_s
 		dataType: double
+		lineageTag: 452f7787-8577-49ab-973c-3383c8c423ec
 		summarizeBy: none
 		sourceColumn: low_s
 
-	column 'high_s'
+	column high_s
 		dataType: double
+		lineageTag: 94c26543-1676-498f-9681-2955697ef4f7
 		summarizeBy: none
 		sourceColumn: high_s
 
-	column 'warning'
+	column warning
 		dataType: string
+		lineageTag: 2c82dc84-74ba-4d41-803a-2c5d46dc3ef9
 		summarizeBy: none
 		sourceColumn: warning
 
-	column 'status'
+	column status
 		dataType: string
+		lineageTag: d50b6a91-e0ee-4922-b273-489e7d8ec410
 		summarizeBy: none
 		sourceColumn: status
 
-	column 'window_start'
+	column window_start
 		dataType: int64
+		lineageTag: a80ae3fc-39b8-4ef4-a272-cea6d7793d4b
 		summarizeBy: none
 		sourceColumn: window_start
 
-	column 'window_end'
+	column window_end
 		dataType: int64
+		lineageTag: 26597c79-6bc3-4659-bacf-e2a9f28e649e
 		summarizeBy: none
 		sourceColumn: window_end
 
 	partition Strategy = m
 		mode: import
 		source =
-			let
-				Bytes = Binary.FromText("H4sIAAAAAAAC/62Sy0pDMRCGX+Vw1tMwl2Qu7got6KIbwVXp4ghFhGJFivj4TuvG0C60Cglh/swk/5fJek2IqOgEjEAO42q5uHtYjTDezu8X41EShmi1iNVcsWAlEXIJFcqd6gWlEaXiucHAJQ9kzmOphqOowCyrhVWdNGN3VsCifRaBlNpLCuPy4/A2ve530+F5/3IzHD0N09N2IBi+jJ4ixvQ7f5+ed9PjbpumFbhtoGeLK9iioKO3cMUWKOk6FKtRWGDFVNolthkWlmjsyBhZF6o1n4X6Ujuj64jgG+wP6OwKOi1HK25mzC0sG0BiXLMLJkYtcy7AUWldUl5Ti/VS+8/G5fg12pmS8eVfiKf5p05sPgFIeK63RQMAAA==", BinaryEncoding.Base64),
-				Rows = Json.Document(Binary.Decompress(Bytes, Compression.GZip)),
-				Raw = Table.FromRows(Rows, {"entry_id", "actual_lap", "alternative_lap", "compound_a", "compound_b", "n_a", "n_b", "observed", "baseline", "alternative", "delta", "error_s", "low_s", "high_s", "warning", "status", "window_start", "window_end"}),
-				Typed = Table.TransformColumnTypes(Raw, {{"entry_id", Int64.Type}, {"actual_lap", Int64.Type}, {"alternative_lap", Int64.Type}, {"compound_a", type text}, {"compound_b", type text}, {"n_a", Int64.Type}, {"n_b", Int64.Type}, {"observed", type number}, {"baseline", type number}, {"alternative", type number}, {"delta", type number}, {"error_s", type number}, {"low_s", type number}, {"high_s", type number}, {"warning", type text}, {"status", type text}, {"window_start", Int64.Type}, {"window_end", Int64.Type}}, "en-US")
-			in
-				Typed
+				let
+					Bytes = Binary.FromText("H4sIAAAAAAAC/62Sy0pDMRCGX+Vw1tMwl2Qu7got6KIbwVXp4ghFhGJFivj4TuvG0C60Cglh/swk/5fJek2IqOgEjEAO42q5uHtYjTDezu8X41EShmi1iNVcsWAlEXIJFcqd6gWlEaXiucHAJQ9kzmOphqOowCyrhVWdNGN3VsCifRaBlNpLCuPy4/A2ve530+F5/3IzHD0N09N2IBi+jJ4ixvQ7f5+ed9PjbpumFbhtoGeLK9iioKO3cMUWKOk6FKtRWGDFVNolthkWlmjsyBhZF6o1n4X6Ujuj64jgG+wP6OwKOi1HK25mzC0sG0BiXLMLJkYtcy7AUWldUl5Ti/VS+8/G5fg12pmS8eVfiKf5p05sPgFIeK63RQMAAA==", BinaryEncoding.Base64),
+					Rows = Json.Document(Binary.Decompress(Bytes, Compression.GZip)),
+					Raw = Table.FromRows(Rows, {"entry_id", "actual_lap", "alternative_lap", "compound_a", "compound_b", "n_a", "n_b", "observed", "baseline", "alternative", "delta", "error_s", "low_s", "high_s", "warning", "status", "window_start", "window_end"}),
+					Typed = Table.TransformColumnTypes(Raw, {{"entry_id", Int64.Type}, {"actual_lap", Int64.Type}, {"alternative_lap", Int64.Type}, {"compound_a", type text}, {"compound_b", type text}, {"n_a", Int64.Type}, {"n_b", Int64.Type}, {"observed", type number}, {"baseline", type number}, {"alternative", type number}, {"delta", type number}, {"error_s", type number}, {"low_s", type number}, {"high_s", type number}, {"warning", type text}, {"status", type text}, {"window_start", Int64.Type}, {"window_end", Int64.Type}}, "en-US")
+				in
+					Typed
+
