@@ -1,16 +1,95 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "2000000000000000000f",
   "position": {
     "x": 25,
     "y": 283,
-    "width": 565,
-    "height": 235,
     "z": 15,
+    "height": 235,
+    "width": 565,
     "tabOrder": 15
   },
   "visual": {
     "visualType": "barChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Entry"
+                    }
+                  },
+                  "Property": "team_name"
+                }
+              },
+              "queryRef": "Entry.team_name",
+              "nativeQueryRef": "Team",
+              "active": true,
+              "displayName": "Team"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pit"
+                    }
+                  },
+                  "Property": "Slow rate"
+                }
+              },
+              "queryRef": "Pit.Slow rate",
+              "nativeQueryRef": "Slow rate",
+              "displayName": "Slow rate"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Pit"
+                  }
+                },
+                "Property": "Slow rate"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "defaultColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#00746D'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "background": [
         {
@@ -89,84 +168,6 @@
         }
       ]
     },
-    "objects": {
-      "dataPoint": [
-        {
-          "properties": {
-            "defaultColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#00746D'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
-    "drillFilterOtherVisuals": true,
-    "query": {
-      "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Entry"
-                    }
-                  },
-                  "Property": "team_name"
-                }
-              },
-              "queryRef": "Entry.team_name",
-              "nativeQueryRef": "Team",
-              "displayName": "Team"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Pit"
-                    }
-                  },
-                  "Property": "Slow rate"
-                }
-              },
-              "queryRef": "Pit.Slow rate",
-              "nativeQueryRef": "Slow rate",
-              "displayName": "Slow rate"
-            }
-          ]
-        }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "Pit"
-                  }
-                },
-                "Property": "Slow rate"
-              }
-            },
-            "direction": "Descending"
-          }
-        ]
-      }
-    }
+    "drillFilterOtherVisuals": true
   }
 }

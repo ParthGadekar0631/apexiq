@@ -1,16 +1,131 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "1000000000000000000d",
   "position": {
     "x": 25,
     "y": 283,
-    "width": 820,
-    "height": 227,
     "z": 13,
+    "height": 227,
+    "width": 820,
     "tabOrder": 13
   },
   "visual": {
     "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Race"
+                    }
+                  },
+                  "Property": "round_no"
+                }
+              },
+              "queryRef": "Race.round_no",
+              "nativeQueryRef": "Round",
+              "active": true,
+              "displayName": "Round"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Race"
+                    }
+                  },
+                  "Property": "Podium rate"
+                }
+              },
+              "queryRef": "Race.Podium rate",
+              "nativeQueryRef": "Podium rate",
+              "displayName": "Podium rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Race"
+                    }
+                  },
+                  "Property": "DNF rate"
+                }
+              },
+              "queryRef": "Race.DNF rate",
+              "nativeQueryRef": "DNF rate",
+              "displayName": "DNF rate"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Race"
+                  }
+                },
+                "Property": "round_no"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#00746D'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Race.Podium rate"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#BC451F'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Race.DNF rate"
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "background": [
         {
@@ -89,120 +204,6 @@
         }
       ]
     },
-    "objects": {
-      "dataPoint": [
-        {
-          "selector": {
-            "metadata": "Race.Podium rate"
-          },
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#00746D'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        {
-          "selector": {
-            "metadata": "Race.DNF rate"
-          },
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#BC451F'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
-    "drillFilterOtherVisuals": true,
-    "query": {
-      "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Race"
-                    }
-                  },
-                  "Property": "round_no"
-                }
-              },
-              "queryRef": "Race.round_no",
-              "nativeQueryRef": "Round",
-              "displayName": "Round"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Race"
-                    }
-                  },
-                  "Property": "Podium rate"
-                }
-              },
-              "queryRef": "Race.Podium rate",
-              "nativeQueryRef": "Podium rate",
-              "displayName": "Podium rate"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Race"
-                    }
-                  },
-                  "Property": "DNF rate"
-                }
-              },
-              "queryRef": "Race.DNF rate",
-              "nativeQueryRef": "DNF rate",
-              "displayName": "DNF rate"
-            }
-          ]
-        }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "Race"
-                  }
-                },
-                "Property": "round_no"
-              }
-            },
-            "direction": "Ascending"
-          }
-        ]
-      }
-    }
+    "drillFilterOtherVisuals": true
   }
 }

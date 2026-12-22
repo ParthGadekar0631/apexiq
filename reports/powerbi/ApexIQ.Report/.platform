@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "ApexIQ"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5b9130ee-2584-4889-aa10-ffb0297ca17e"
+  }
+}
