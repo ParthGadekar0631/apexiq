@@ -1,0 +1,4 @@
+driver,total,window,quality,traffic_known,eligible_1s,eligible_2s,eligible_3s,matched_1s,matched_2s,matched_3s
+VER,53,26,13,13,13,12,12,12,11,10
+NOR,53,26,13,13,13,12,11,12,11,10
+PIA,53,26,13,13,12,12,12,12,11,10

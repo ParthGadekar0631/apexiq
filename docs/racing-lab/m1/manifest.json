@@ -1,0 +1,214 @@
+{
+  "kind": "derived",
+  "session": 9912,
+  "run_id": "M1-20261224T065447.409770Z",
+  "v1": "20261222T041430Z-73902bcf",
+  "sources": {
+    "VER": {
+      "car_data": {
+        "endpoint": "car_data",
+        "params": {
+          "session_key": 9912,
+          "driver_number": 1
+        },
+        "attempt": 1,
+        "run_id": "20261224T064932.494610Z-1",
+        "fetched_at": "2026-12-24T06:49:32.525051+00:00",
+        "http_status": 200,
+        "sha256": "6ff42419ce5d39a0ca77d8fca0836676328f1456bf187028e94771acf621d36e",
+        "validation": "passed",
+        "failure": null,
+        "rows": 29611,
+        "file": "car_data-1.json"
+      },
+      "location": {
+        "endpoint": "location",
+        "params": {
+          "session_key": 9912,
+          "driver_number": 1
+        },
+        "attempt": 1,
+        "run_id": "20261224T064932.494610Z-1",
+        "fetched_at": "2026-12-24T06:49:35.342939+00:00",
+        "http_status": 200,
+        "sha256": "0e8c834c5d059e5ac15bcdb794fd6b4453d77db0cdfb498a02e605ed07696ea2",
+        "validation": "passed",
+        "failure": null,
+        "rows": 30700,
+        "file": "location-1.json"
+      },
+      "intervals": {
+        "endpoint": "intervals",
+        "params": {
+          "session_key": 9912,
+          "driver_number": 1
+        },
+        "attempt": 1,
+        "run_id": "20261224T064932.494610Z-1",
+        "fetched_at": "2026-12-24T06:49:37.780150+00:00",
+        "http_status": 200,
+        "sha256": "7c94dbd83a9a7c8658c606bc142209ed7d553e600ab4d8b1795776b2cc54a1f3",
+        "validation": "passed",
+        "failure": null,
+        "rows": 286,
+        "file": "intervals-1.json"
+      }
+    },
+    "NOR": {
+      "car_data": {
+        "endpoint": "car_data",
+        "params": {
+          "session_key": 9912,
+          "driver_number": 4
+        },
+        "attempt": 1,
+        "run_id": "20261224T065011.204849Z-4",
+        "fetched_at": "2026-12-24T06:50:11.214813+00:00",
+        "http_status": 200,
+        "sha256": "9ed72c1fbbce6a4e462dcf1cb6d93e75813896aa1b5bfc8598df60de82ac1a40",
+        "validation": "passed",
+        "failure": null,
+        "rows": 29611,
+        "file": "car_data-1.json"
+      },
+      "location": {
+        "endpoint": "location",
+        "params": {
+          "session_key": 9912,
+          "driver_number": 4
+        },
+        "attempt": 1,
+        "run_id": "20261224T065011.204849Z-4",
+        "fetched_at": "2026-12-24T06:50:14.067185+00:00",
+        "http_status": 200,
+        "sha256": "8695cb70be2ad35a4c3874d8854a404edfcb2a12a08a51669260e55f2c93607c",
+        "validation": "passed",
+        "failure": null,
+        "rows": 30700,
+        "file": "location-1.json"
+      },
+      "intervals": {
+        "endpoint": "intervals",
+        "params": {
+          "session_key": 9912,
+          "driver_number": 4
+        },
+        "attempt": 1,
+        "run_id": "20261224T065011.204849Z-4",
+        "fetched_at": "2026-12-24T06:50:16.565054+00:00",
+        "http_status": 200,
+        "sha256": "ea1883dac7858164171b7ad21c88c10874f9d45355f22fde8f82848a90fbe190",
+        "validation": "passed",
+        "failure": null,
+        "rows": 915,
+        "file": "intervals-1.json"
+      }
+    },
+    "PIA": {
+      "car_data": {
+        "endpoint": "car_data",
+        "params": {
+          "session_key": 9912,
+          "driver_number": 81
+        },
+        "attempt": 1,
+        "run_id": "20261224T065017.459562Z-81",
+        "fetched_at": "2026-12-24T06:50:18.679156+00:00",
+        "http_status": 200,
+        "sha256": "e5602058235c7336f1a33a139e4f067a1b1b57e99f1ebaa80cd519edd930ad21",
+        "validation": "passed",
+        "failure": null,
+        "rows": 29611,
+        "file": "car_data-1.json"
+      },
+      "location": {
+        "endpoint": "location",
+        "params": {
+          "session_key": 9912,
+          "driver_number": 81
+        },
+        "attempt": 1,
+        "run_id": "20261224T065017.459562Z-81",
+        "fetched_at": "2026-12-24T06:50:21.578224+00:00",
+        "http_status": 200,
+        "sha256": "49fecf97a0d41af438751a92a27a1d8c82395714f2562ffff92643c42047aa2e",
+        "validation": "passed",
+        "failure": null,
+        "rows": 30700,
+        "file": "location-1.json"
+      },
+      "intervals": {
+        "endpoint": "intervals",
+        "params": {
+          "session_key": 9912,
+          "driver_number": 81
+        },
+        "attempt": 1,
+        "run_id": "20261224T065017.459562Z-81",
+        "fetched_at": "2026-12-24T06:50:24.409667+00:00",
+        "http_status": 200,
+        "sha256": "c8e97e5a950db3fd1722b0035848d761732f9d14e6bfb1f3f609d15fa960d5b6",
+        "validation": "passed",
+        "failure": null,
+        "rows": 1157,
+        "file": "intervals-1.json"
+      }
+    }
+  },
+  "duplicates": {
+    "1": {
+      "car_data": 0,
+      "location": 0,
+      "intervals": 0
+    },
+    "4": {
+      "car_data": 0,
+      "location": 0,
+      "intervals": 0
+    },
+    "81": {
+      "car_data": 0,
+      "location": 0,
+      "intervals": 0
+    }
+  },
+  "sector_anchor_m": 1903.8690221272936,
+  "matched": [
+    10,
+    11,
+    12,
+    15,
+    16,
+    17,
+    19,
+    21,
+    25,
+    27,
+    29
+  ],
+  "status": "supported",
+  "revision": "1b29d5af2e68460d98350a43a25ca21b6ad07cbf",
+  "hashes": {
+    "m1.py": "fecf69a34b95f799f7cf835a9b46195b16a323350fda7a97bd7a9fca24bbcb83",
+    "m1_plot.py": "b44587f88565e9ca74c5d0908e988b69f8beaa95025e53320204e5d7da035fd4",
+    "m1_quality.py": "4d2aec3a192dd7144e2c9db13651836112ee1032bb86962c8c52190019676253",
+    "m1_source.py": "268ac00250e5c7ca86915b79d36f72cdbbadaf0db5762c2ee5a1b57c36c05383",
+    "requirements.txt": "137079f6726c3ce9626d38c92966e10c39998266bcec9e2c34b44ae1c85465df",
+    "bands.csv": "d0cdd116f57926df58b15567b838d5056f967a2bea24ed806960b86b930740a4",
+    "comparison.svg": "1c3fef8ca1275a79c035ad987a7b10ec450c1ac518bf58a2618467044264d494",
+    "lap-10.svg": "ea148f1fb5f76399ae9ab6580e8c116a1bc052ac123f5f7c2d2e1c7f1c842766",
+    "lap-11.svg": "d3174057eae32804f53d7661a795d3445fc10cceb3bdb2fe13fb14294011fe09",
+    "lap-12.svg": "d81cf83c9160bca39cb128948dafc4dfce787216c177a2db1453ccc6c5952f82",
+    "lap-15.svg": "d729a8ddfc39bc88628cd249e15c1505081c8a0f3fc5dc87b1eae7d511460e4d",
+    "lap-16.svg": "90e1497fbf416b5c715dc44396b9deabc9febcba1af6af9cb7b6d2cd2d48c69f",
+    "lap-17.svg": "c559fb911e5cd9b3fcdbfb129eb483bc83f0fdd0aee75725214c60f6714e2cc8",
+    "lap-19.svg": "7cc5c35be93ed2440a49bb640515985d38ca10671035d686250a46356bd8f52d",
+    "lap-21.svg": "373c6befa01b8f33c960579f5c529a08bd8bb5337cdf1d210026ba0208eb5e40",
+    "lap-25.svg": "fb30097d168922bb322201d64cdc57debbff71a6c0f28cb9505f0047641c086f",
+    "lap-27.svg": "41b50e95c522df8113959459b9d4ff9525231ab55228fd35b40cae1dc4c6eeb0",
+    "lap-29.svg": "a63a8191fd5e291ad19c30097fdef8f79c75f00aade89fba8290e719fd3f96ae",
+    "laps.csv": "39ad91121ee2734cc351dfaa71fa2ef36c660cfa3d48fbdb0842a9befb70bd75",
+    "summary.csv": "da86bd6c80e6f8bb3981613b40edf35234f92a9c2d0f6ff98a646f4ba5a6ce03",
+    "waterfall.csv": "d9166ac8ef6d016c2adba641dc3f6db8bea1ca6c63d2730a0c7892b048a81347"
+  }
+}

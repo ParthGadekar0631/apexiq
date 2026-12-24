@@ -29,3 +29,21 @@ Each invocation creates a UTC folder under racing_lab/runs with episodes.csv
 and manifest.json. Compare CSV hashes for repeatability. The Git revision and
 local file hashes identify the implementation. Run from a clean checkout with Git installed.
 Without M0_WEIGHTS the offline tests skip the two checkpoint-dependent tests. See the [M0 results](../docs/racing-lab/m0-results.md).
+
+## M1 · Monza Race
+
+[Three-driver comparison](../docs/racing-lab/m1/README.md). Update only the Lab environment using its pinned requirements above. V1 context is read from data/raw/20261222T041430Z-73902bcf/9912 under the supplied checkout and verified against the tracked manifest.
+
+For local replay from the Lab worktree root use PowerShell.
+
+```powershell
+$py = "racing_lab/.venv/Scripts/python.exe"
+$env:M1_V1 = "../ApexIQ"
+& $py -m racing_lab.m1 --v1 $env:M1_V1 20261224T064932.494610Z-1
+& $py -m racing_lab.m1 --v1 $env:M1_V1 20261224T064932.494610Z-1 20261224T065011.204849Z-4 20261224T065017.459562Z-81
+& $py -m pytest -q racing_lab/tests
+```
+
+For new captures run `& $py -m racing_lab.m1_source 1` followed by `& $py -m racing_lab.m1_source 4 81`. Pass the printed folder names in that order. The SQLite rate limiter is shared across processes in this worktree. Avoid running other clients against the same quota simultaneously. Only complete snapshots have ready.json. Open comparison.svg and lap-*.svg under the new racing_lab/runs folder.
+
+The M1_V1 test expects the three original snapshots. New downloads may differ. Leave M1_V1 and M0_WEIGHTS unset for synthetic tests without local data. GitHub Actions runs V1 checks separately.
