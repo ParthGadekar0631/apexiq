@@ -1,0 +1,6 @@
+*.ipynb
+*.npz
+*.npy
+runs/
+checkpoints/
+.env.*
