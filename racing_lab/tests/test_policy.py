@@ -1,3 +1,4 @@
+import csv
 import json
 import os
 from io import BytesIO
@@ -87,3 +88,21 @@ def test_notebook_parity():
         assert car.progress / (2 * np.pi) == pytest.approx(expected["progress"], abs=1e-8)
     print("Max absolute Q error", max(errors))
     assert len(errors) == 32 and max(errors) <= 1e-5
+
+
+@pytest.mark.skipif("M0_WEIGHTS" not in os.environ, reason="local checkpoint required")
+def test_full_benchmark():
+    from racing_lab.evaluate import evaluate
+
+    path = Path(__file__).parents[2] / "docs/racing-lab/m0-episodes.csv"
+    with path.open(newline="") as stream:
+        expected = list(csv.DictReader(stream))
+    model = FrozenDQN(checked_bytes(Path(os.environ["M0_WEIGHTS"]), WEIGHTS_SHA))
+    actual = list(evaluate(model))
+    assert len(actual) == len(expected) == 72
+    for row, reference in zip(actual, expected, strict=True):
+        for key, value in row.items():
+            if key in ("progress_laps", "reward"):
+                assert value == pytest.approx(float(reference[key]), abs=1e-6)
+            else:
+                assert ("" if value is None else str(value)) == reference[key]

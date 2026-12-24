@@ -1,0 +1,26 @@
+{
+  "run_utc": "20261224T063525.607785Z",
+  "kind": "simulated",
+  "revision": "48c0768ed683081c991534210c1a785f4b1e3af4",
+  "python": "3.13.1",
+  "numpy": "2.5.5",
+  "notebook_sha256": "6d493d49b904848c35b4a0f4b0d698e29f62f17de18276b2ff1191b9327234b5",
+  "weights_sha256": "2d2d9756d8130f6fa041b68120bfa9920b6b5b86df1a32cebebafcaf290b03d5",
+  "file_sha256": {
+    "requirements.txt": "e5e4bb56b5c5627e1e4e7b0912b16044c0459d1d0e5926248abf5ee33523bf37",
+    "evaluate.py": "7adc6e69ad4a6024be903e335dc3f33e6619c918a1f2e4cfd8029d8c38552774",
+    "policy.py": "d2baf6f899750a2952852c4766b829b3e3020af0475ad127b7b48894e2e8f4e6",
+    "synthetic.py": "ebe9c368c01621f71786c4588cb6eaee00730f4e0dd69feb188a086328d9a924",
+    "episodes.csv": "e346d32e316fc0118fc2981fa6c76679231e3862186e98b3f223d5eb2ad3a3bb"
+  },
+  "limit": 650,
+  "seeds": [
+    21,
+    22,
+    23,
+    24,
+    25,
+    26
+  ],
+  "random_seed": "default_rng([seed, start_deg // 90])"
+}

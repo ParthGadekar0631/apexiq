@@ -28,4 +28,4 @@ The runner checks both SHA-256 hashes and never executes notebook cells.
 Each invocation creates a UTC folder under racing_lab/runs with episodes.csv
 and manifest.json. Compare CSV hashes for repeatability. The Git revision and
 local file hashes identify the implementation. Run from a clean checkout with Git installed.
-Without M0_WEIGHTS the offline tests skip the private checkpoint comparison.
+Without M0_WEIGHTS the offline tests skip the two checkpoint-dependent tests. See the [M0 results](../docs/racing-lab/m0-results.md).
