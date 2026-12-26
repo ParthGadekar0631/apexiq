@@ -90,3 +90,27 @@ $env:M3_RUN = "racing_lab/runs/M3-20261226T222325.107207Z"
 ```
 
 Generate history.svg by passing the printed score folder to `& $py -m racing_lab.m3_chart`. The chart requires all three seeds to finish at every checkpoint. Use scores.csv to inspect failures. Unset M3_RUN when testing without checkpoints. Full trajectories and trained weights stay in ignored run folders.
+
+## M4 · Paired evaluation
+
+[Results and diagnosis](../docs/racing-lab/m4/README.md). Reproduce the aggregate tables and figure offline from published simulated scores with the Lab requirements installed. Choose a fresh output folder because CSV writers preserve existing files.
+
+```powershell
+$py = "racing_lab/.venv/Scripts/python.exe"
+$out = "racing_lab/runs/review-$(Get-Date -Format yyyyMMddHHmmss)"
+& $py -m racing_lab.m4_summary docs/racing-lab/m4 $out
+Copy-Item docs/racing-lab/m4/controls.csv $out
+& $py -m racing_lab.m4_chart $out
+```
+
+Full simulation requires the local M2 geometry cache and original M3 checkpoint files matching the published hashes. Use the new M4 folder printed by the design command for a fresh evaluation.
+
+```powershell
+& $py -m racing_lab.m4_design $env:M3_RUN
+# Set M4_RUN to the newly printed folder before running the next commands.
+& $py -m racing_lab.m4_replay $env:M4_RUN
+& $py -m racing_lab.m4_diagnose $env:M4_RUN
+& $py -m pytest -q racing_lab/tests -k m4
+```
+
+The serial replay can resume interrupted cases in its original folder. Keep that folder tied to its input lock and code version. For local parity tests alone set M4_RUN to racing_lab/runs/M4-20261226T223653.185891Z. Leave it unset without the archived checkpoints.

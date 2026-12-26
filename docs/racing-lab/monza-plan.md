@@ -1,6 +1,6 @@
 # ApexIQ Racing Lab | Monza implementation plan
 
-**Owner** Parth Gadekar · **Status** [M0 complete](m0-results.md) · [M1 complete](m1/README.md) · [M2 simulation verified](m2/README.md) · [M3 complete](m3/README.md) · M4 pending · **V1 reference** `a51193e`
+**Owner** Parth Gadekar · **Status** [M0 complete](m0-results.md) · [M1 complete](m1/README.md) · [M2 simulation verified](m2/README.md) · [M3 complete](m3/README.md) · [M4 evaluated](m4/README.md) · M5 pending · **V1 reference** `a51193e`
 
 **Decision to test.** Can a learned controller negotiate Monza’s first chicane faster than a conventional controller **without increasing invalid runs** under the same simulated vehicle limits? Extend to the full lap only after the chicane test works.
 
