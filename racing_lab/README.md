@@ -47,3 +47,8 @@ $env:M1_V1 = "../ApexIQ"
 For new captures run `& $py -m racing_lab.m1_source 1` followed by `& $py -m racing_lab.m1_source 4 81`. Pass the printed folder names in that order. The SQLite rate limiter is shared across processes in this worktree. Avoid running other clients against the same quota simultaneously. Only complete snapshots have ready.json. Open comparison.svg and lap-*.svg under the new racing_lab/runs folder.
 
 The M1_V1 test expects the three original snapshots. New downloads may differ. Leave M1_V1 and M0_WEIGHTS unset for synthetic tests without local data. GitHub Actions runs V1 checks separately.
+
+## M2 geometry
+
+Install the updated Lab requirements, then run `& $py -m racing_lab.m2_track`.
+This caches the pinned [TUMFTM Monza data](https://github.com/TUMFTM/racetrack-database/tree/e59595d1f3573b30d1ded6a08984935b957688e0) locally. TUM lists LGPL-3.0 and credits [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). No third-party geometry is bundled. The smoothed centerline and image-derived widths support a Monza-inspired experiment only. They are not verified 2025 boundaries.
