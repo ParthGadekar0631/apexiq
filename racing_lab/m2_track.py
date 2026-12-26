@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import requests
 from scipy.interpolate import CubicSpline
+from scipy.optimize import brentq
 from shapely import LineString, Polygon, prepare
 
 REV = "e59595d1f3573b30d1ded6a08984935b957688e0"
@@ -91,6 +92,15 @@ class Track:
         for _ in range(3):
             tangent = self.center(s, 1)
             s += float((xy - self.center(s)) @ tangent / (tangent @ tangent))
+
+        # Fixed-point projection can lag by millimetres at a tight apex.
+        # Resolve a disputed crossing against the spline, never relax the gate.
+        def residual(station):
+            return (xy - self.center(station)) @ self.center(station, 1)
+
+        for gate in self.gates[1:]:
+            if abs(s - gate) < 0.1 and (s >= gate) != (residual(gate) >= 0):
+                s = brentq(residual, gate - 0.5, gate + 0.5)
         if not np.isfinite(s) or abs(s - previous) > 2:
             raise ValueError("Discontinuous projection")
         return s
