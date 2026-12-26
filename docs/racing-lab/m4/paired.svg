@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="660" viewBox="0 0 960 660">
+<rect width="100%" height="100%" fill="#0b1421"/><g font-family="Segoe UI,Arial,sans-serif">
+<text x="42" y="38" fill="#51e8b4" font-size="15">APEXIQ    /    RACING LAB     +     M4     /     SIMULATION</text>
+<text x="42" y="86" fill="#f1f5ff" font-size="32">Time lost to the optimized controller</text>
+<text x="42" y="120" fill="#aec4db" font-size="15">120 scenarios    /    5 training seeds    /    median paired loss and 95% scenario bootstrap interval</text>
+<text x="40" y="167" fill="#aec4db" font-size="15">PPO policy</text>
+<text x="730" y="167" fill="#aec4db" font-size="15">Loss</text>
+<text x="827" y="167" fill="#aec4db" font-size="15">Valid runs</text>
+<path d="M307 175 L307 351" stroke="#51e8b4" stroke-width="1" stroke-linecap="round"/>
+<text x="40" y="203" fill="#6bcaff" font-size="17">No reference   /   25k</text>
+<path d="M309.4865400963446 198 L312.6914139982998 198" stroke="#6bcaff" stroke-width="4" stroke-linecap="round"/>
+<circle cx="311.83493907622557" cy="198" r="6" fill="#f1f5ff"/>
+<text x="730" y="203" fill="#f1f5ff" font-size="16">1.8 ms</text>
+<text x="827" y="203" fill="#f1f5ff" font-size="16">600 / 600</text>
+<text x="40" y="247" fill="#6bcaff" font-size="17">No reference   /   250k</text>
+<path d="M482.9917823746104 242 L487.6885803343724 242" stroke="#6bcaff" stroke-width="4" stroke-linecap="round"/>
+<circle cx="484.2903088693681" cy="242" r="6" fill="#f1f5ff"/>
+<text x="730" y="247" fill="#f1f5ff" font-size="16">64.2 ms</text>
+<text x="827" y="247" fill="#f1f5ff" font-size="16">600 / 600</text>
+<text x="40" y="291" fill="#ffb362" font-size="17">Speed reference   /   25k</text>
+<path d="M315.59237744403515 286 L318.16180221025786 286" stroke="#ffb362" stroke-width="4" stroke-linecap="round"/>
+<circle cx="317.6368659676962" cy="286" r="6" fill="#f1f5ff"/>
+<text x="730" y="291" fill="#f1f5ff" font-size="16">3.9 ms</text>
+<text x="827" y="291" fill="#f1f5ff" font-size="16">600 / 600</text>
+<text x="40" y="335" fill="#ffb362" font-size="17">Speed reference   /   250k</text>
+<path d="M663.3488240294702 330 L697.0 330" stroke="#ffb362" stroke-width="4" stroke-linecap="round"/>
+<circle cx="674.8697931425332" cy="330" r="6" fill="#f1f5ff"/>
+<text x="730" y="335" fill="#f1f5ff" font-size="16">133.1 ms</text>
+<text x="827" y="335" fill="#f1f5ff" font-size="16">600 / 600</text>
+<text x="286" y="377" fill="#51e8b4" font-size="14">0 ms</text>
+<text x="465" y="377" fill="#aec4db" font-size="15">Slower →</text>
+<path d="M42 403 L918 403" stroke="#29415b" stroke-width="1" stroke-linecap="round"/>
+<text x="42" y="448" fill="#f1f5ff" font-size="24">Where late training lost time</text>
+<text x="42" y="478" fill="#aec4db" font-size="15">Nominal start    /    median change from 25k to 250k across 10 paired policies</text>
+<text x="42" y="524" fill="#aec4db" font-size="17">Steering only</text>
+<path d="M309 519 L380.0200000000043 519" stroke="#51e8b4" stroke-width="10" stroke-linecap="round"/>
+<text x="828" y="524" fill="#f1f5ff" font-size="16">+17.8 ms</text>
+<text x="42" y="563" fill="#aec4db" font-size="17">Pedal only</text>
+<path d="M309 558 L668.5199999999999 558" stroke="#51e8b4" stroke-width="10" stroke-linecap="round"/>
+<text x="828" y="563" fill="#f1f5ff" font-size="16">+89.9 ms</text>
+<text x="42" y="602" fill="#aec4db" font-size="17">Both corrections</text>
+<path d="M309 597 L774.8799999999985 597" stroke="#51e8b4" stroke-width="10" stroke-linecap="round"/>
+<text x="828" y="602" fill="#f1f5ff" font-size="16">+116.5 ms</text>
+</g></svg>
