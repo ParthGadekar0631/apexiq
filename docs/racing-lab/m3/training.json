@@ -1,0 +1,78 @@
+{
+  "revision": "149be484fde3f22b5e0c42156cabf1d31e2f1d3e",
+  "hashes": {
+    "m3_env.py": "93791419f55a43bf0c230701e7e7b82a3378e57915fed87f2a664944d1b87ba7",
+    "m3_line.py": "b450accc87f12c63efb62291c1013ab13ec11f50a2ab41cc847b18cd45b1c38f",
+    "m3_train.py": "5c16851303121d3460591e28ec6cb96ca1bc0e5d16590b8b0dcbe0f4b41dbb81",
+    "requirements.txt": "a7c18989c80d609adebca9cc9dd961b73b0296d039a24ffc128c8547c5d00a92",
+    "profiles.csv": "1bcd865bfebc2fcba0fffda8e8d858544852b0659314b6b44799f8e61fff603b"
+  },
+  "runs": [
+    {
+      "seed": 21,
+      "reference": false,
+      "steps": 250000,
+      "seconds": 2.328249900136143,
+      "steps_s": 107376.78974468393,
+      "rss_mib": 149.02734375,
+      "finish": 888,
+      "invalid": 0,
+      "timeout": 0
+    },
+    {
+      "seed": 42,
+      "reference": false,
+      "steps": 250000,
+      "seconds": 1.7951581999659538,
+      "steps_s": 139263.49221185152,
+      "rss_mib": 149.0703125,
+      "finish": 891,
+      "invalid": 0,
+      "timeout": 0
+    },
+    {
+      "seed": 63,
+      "reference": false,
+      "steps": 250000,
+      "seconds": 1.748555599944666,
+      "steps_s": 142975.15046585386,
+      "rss_mib": 149.0703125,
+      "finish": 891,
+      "invalid": 0,
+      "timeout": 0
+    },
+    {
+      "seed": 21,
+      "reference": true,
+      "steps": 250000,
+      "seconds": 2.2032012999989092,
+      "steps_s": 113471.24749795844,
+      "rss_mib": 149.08984375,
+      "finish": 888,
+      "invalid": 0,
+      "timeout": 0
+    },
+    {
+      "seed": 42,
+      "reference": true,
+      "steps": 250000,
+      "seconds": 1.7677945999894291,
+      "steps_s": 141419.14451005502,
+      "rss_mib": 149.08984375,
+      "finish": 887,
+      "invalid": 5,
+      "timeout": 0
+    },
+    {
+      "seed": 63,
+      "reference": true,
+      "steps": 250000,
+      "seconds": 1.3245806000195444,
+      "steps_s": 188738.9865111351,
+      "rss_mib": 149.09375,
+      "finish": 888,
+      "invalid": 4,
+      "timeout": 0
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="525" viewBox="0 0 960 525">
+<rect width="100%" height="100%" fill="#0b1421"/><g font-family="Segoe UI,Arial,sans-serif" fill="#afc5da">
+<text x="42" y="38" fill="#52e8b4" font-size="15">APEXIQ    /    RACING LAB     +     M3     /     SIMULATED</text>
+<text x="42" y="82" fill="white" font-size="31">Time lost to the optimized controller</text>
+<text x="42" y="114" fill="#afc5da" font-size="15">Median and range across three seeds   •   Same flying start   •   Lower is faster</text>
+<text x="43" y="152" fill="#65caff" font-size="16">PPO</text>
+<text x="135" y="152" fill="#ffb362" font-size="16">PPO with speed reference</text>
+<text x="610" y="152" fill="#52e8b4" font-size="16">Optimized controller    13.924 s</text>
+<text x="98.0" y="455" fill="#afc5da" font-size="15">25k</text>
+<text x="185.55555555555554" y="455" fill="#afc5da" font-size="15">50k</text>
+<text x="273.1111111111111" y="455" fill="#afc5da" font-size="15">75k</text>
+<text x="360.6666666666667" y="455" fill="#afc5da" font-size="15">100k</text>
+<text x="448.22222222222223" y="455" fill="#afc5da" font-size="15">125k</text>
+<text x="535.7777777777778" y="455" fill="#afc5da" font-size="15">150k</text>
+<text x="623.3333333333334" y="455" fill="#afc5da" font-size="15">175k</text>
+<text x="710.8888888888889" y="455" fill="#afc5da" font-size="15">200k</text>
+<text x="798.4444444444445" y="455" fill="#afc5da" font-size="15">225k</text>
+<text x="886.0" y="455" fill="#afc5da" font-size="15">250k</text>
+<text x="36" y="413.0" fill="#afc5da" font-size="15">0 ms</text>
+<polyline points="112.00,408.00 900.00,408.00" fill="none" stroke="#52e8b4" stroke-width="1"/>
+<text x="36" y="358.0" fill="#afc5da" font-size="15">50 ms</text>
+<polyline points="112.00,353.00 900.00,353.00" fill="none" stroke="#324554" stroke-width="1"/>
+<text x="36" y="303.0" fill="#afc5da" font-size="15">100 ms</text>
+<polyline points="112.00,298.00 900.00,298.00" fill="none" stroke="#324554" stroke-width="1"/>
+<text x="36" y="248.0" fill="#afc5da" font-size="15">150 ms</text>
+<polyline points="112.00,243.00 900.00,243.00" fill="none" stroke="#324554" stroke-width="1"/>
+<text x="36" y="192.99999999999997" fill="#afc5da" font-size="15">200 ms</text>
+<polyline points="112.00,188.00 900.00,188.00" fill="none" stroke="#324554" stroke-width="1"/>
+<g opacity=".14">
+<polyline points="112.00,395.59 199.56,365.83 287.11,369.57 374.67,376.50 462.22,330.49 549.78,263.65 637.33,260.59 724.89,233.74 812.44,220.13 900.00,192.13 900.00,350.11 812.44,361.81 724.89,361.10 637.33,385.53 549.78,377.02 462.22,353.75 374.67,384.75 287.11,394.37 199.56,409.19 112.00,407.80" fill="#65caff" stroke="#65caff" stroke-width="0"/>
+</g>
+<polyline points="112.00,402.06 199.56,392.45 287.11,388.34 374.67,376.96 462.22,339.23 549.78,345.31 637.33,338.55 724.89,332.49 812.44,340.15 900.00,338.77" fill="none" stroke="#65caff" stroke-width="3"/>
+<circle cx="112.0" cy="402.1" r="4" fill="#65caff"/>
+<circle cx="199.6" cy="392.4" r="4" fill="#65caff"/>
+<circle cx="287.1" cy="388.3" r="4" fill="#65caff"/>
+<circle cx="374.7" cy="377.0" r="4" fill="#65caff"/>
+<circle cx="462.2" cy="339.2" r="4" fill="#65caff"/>
+<circle cx="549.8" cy="345.3" r="4" fill="#65caff"/>
+<circle cx="637.3" cy="338.5" r="4" fill="#65caff"/>
+<circle cx="724.9" cy="332.5" r="4" fill="#65caff"/>
+<circle cx="812.4" cy="340.2" r="4" fill="#65caff"/>
+<circle cx="900.0" cy="338.8" r="4" fill="#65caff"/>
+<g opacity=".14">
+<polyline points="112.00,389.40 199.56,360.13 287.11,338.80 374.67,345.77 462.22,309.39 549.78,300.66 637.33,273.14 724.89,262.93 812.44,265.30 900.00,262.25 900.00,302.32 812.44,317.59 724.89,325.15 637.33,325.51 549.78,353.30 462.22,372.20 374.67,378.22 287.11,391.01 199.56,411.18 112.00,402.91" fill="#ffb362" stroke="#ffb362" stroke-width="0"/>
+</g>
+<polyline points="112.00,401.46 199.56,395.05 287.11,367.96 374.67,367.97 462.22,364.89 549.78,352.51 637.33,324.51 724.89,310.93 812.44,286.56 900.00,284.91" fill="none" stroke="#ffb362" stroke-width="3"/>
+<circle cx="112.0" cy="401.5" r="4" fill="#ffb362"/>
+<circle cx="199.6" cy="395.1" r="4" fill="#ffb362"/>
+<circle cx="287.1" cy="368.0" r="4" fill="#ffb362"/>
+<circle cx="374.7" cy="368.0" r="4" fill="#ffb362"/>
+<circle cx="462.2" cy="364.9" r="4" fill="#ffb362"/>
+<circle cx="549.8" cy="352.5" r="4" fill="#ffb362"/>
+<circle cx="637.3" cy="324.5" r="4" fill="#ffb362"/>
+<circle cx="724.9" cy="310.9" r="4" fill="#ffb362"/>
+<circle cx="812.4" cy="286.6" r="4" fill="#ffb362"/>
+<circle cx="900.0" cy="284.9" r="4" fill="#ffb362"/>
+<text x="112" y="497" fill="#afc5da" font-size="15">Training steps per policy    /    25,000-step checkpoints    /    Monza-inspired chicane</text>
+</g></svg>

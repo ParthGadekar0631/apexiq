@@ -67,3 +67,26 @@ $env:M2_V1 = "../ApexIQ"
 ```
 
 The first geometry fetch requires network access. Subsequent simulations are offline. Set M2_V1 only for a local integration test with archived data. Open chicane.svg in the printed run folder for the local track and speed view. See [M2 results and assumptions](../docs/racing-lab/m2/README.md).
+
+## M3 · Racing-line optimization and residual PPO
+
+[Read the results](../docs/racing-lab/m3/README.md). From the Lab worktree root use the dedicated Python 3.13 environment. The M2 geometry command fetches the pinned file only if absent. The checked-in M2 speed summary supplies the training reference. No V1 database or raw telemetry is required for M3.
+
+```powershell
+$py = "racing_lab/.venv/Scripts/python.exe"
+& $py -m pip install -r racing_lab/requirements.txt
+& $py -m racing_lab.m2_track
+& $py -m racing_lab.m3_train
+& $py -m racing_lab.m3_train --full
+```
+
+Use the folder printed by the full run in place of the recorded local folder below. Omit the weights option to skip the private notebook diagnostic. Scoring replays 60 PPO checkpoints, then includes 5 ms checks for the final policies and optimized baseline.
+
+```powershell
+$env:M3_RUN = "racing_lab/runs/M3-20261226T222325.107207Z"
+& $py -m racing_lab.m3_evaluate $env:M3_RUN --weights "$HOME/Downloads/racer_weights.npz"
+& $py -m racing_lab.m3_probe
+& $py -m pytest -q racing_lab/tests -k m3
+```
+
+Generate history.svg by passing the printed score folder to `& $py -m racing_lab.m3_chart`. The chart requires all three seeds to finish at every checkpoint. Use scores.csv to inspect failures. Unset M3_RUN when testing without checkpoints. Full trajectories and trained weights stay in ignored run folders.
