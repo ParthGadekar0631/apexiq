@@ -1,0 +1,103 @@
+{
+  "run": "M2-20261226T213657.168657Z",
+  "kind": "simulated",
+  "geometry": "Monza-inspired",
+  "source_sha256": "4b5993986e67950df1b89efa03a4df02127f07b7213985917f0bad27ad3d48b6",
+  "m1_sha256": "0039438f5ca068fe128ef547bf25623eaf389b5149763c3305bf7d8f27be5b87",
+  "revision": "d8caf297ee95f1f856e93d6b935fb629f72aaeb1",
+  "training": {
+    "drivers": [
+      1,
+      4
+    ],
+    "laps": [
+      10,
+      11,
+      12,
+      15,
+      16,
+      17,
+      19
+    ]
+  },
+  "calibration": {
+    "anchor_m": 1903.9664182360991,
+    "outside_s": 13.376537239998333,
+    "peak_accel_percentiles": [
+      [
+        33.80031209229432,
+        14.443911079151647
+      ],
+      [
+        36.44617881730219,
+        15.463987506458857
+      ],
+      [
+        39.71226710422505,
+        16.59239809367774
+      ]
+    ],
+    "trough_m": [
+      920.0814955913318,
+      947.6652439849399
+    ],
+    "entry_mps": 92.75368780928248
+  },
+  "vehicle": {
+    "mass": 835.0,
+    "wheelbase": 3.6,
+    "length": 5.5,
+    "width": 2.0,
+    "power": 640000.0,
+    "drag_area": 1.05,
+    "lift_area": 2.85,
+    "density": 1.18,
+    "mu": 1.93,
+    "steer_limit": 0.48,
+    "steer_rate": 1.45,
+    "drive_fraction": 0.68
+  },
+  "length_m": 5790.201866583983,
+  "width_m": [
+    8.254559781684364,
+    10.902829145330848
+  ],
+  "margin_m": 0.2,
+  "gates_m": [
+    450.0,
+    930.0,
+    974.5,
+    1200.0
+  ],
+  "gate_times_s": [
+    0.0,
+    7.727335012859269,
+    10.185322916799155,
+    15.115125165233662
+  ],
+  "fine_gate_times_s": [
+    0.0,
+    7.727137893095286,
+    10.185111994898504,
+    15.116096847151482
+  ],
+  "change_pct": 0.006428127099509346,
+  "min_clearance_m": 1.5568525709438208,
+  "peak_decel_mps2": 35.48352702277384,
+  "peak_drive_mps2": 16.39991481652956,
+  "saturated_steps": 0,
+  "hybrid_s1_s": 28.491662405231995,
+  "hashes": {
+    "m2.py": "a798a3509f21ab13dda8474e9bb159fda267050b51a6f27c2222a94af873b588",
+    "m2_calibration.py": "9ddd0233d6def626fb8c81077fa5e60c4076fd947262c7034df6d41563f19696",
+    "m2_physics.py": "7356f63a8e7d2e22bfc4ec78d6a466c4b1025a32aad0900926babc321a361e6a",
+    "m2_run.py": "adcb85c1786157618295e70ac872a3df4d1b4072176cadadf9bf836c6acfb216",
+    "m2_track.py": "15aff6d43ff99ae6d7762c2bcf750bade2ac68e2723aee25c67c4c0eb9c73a63",
+    "m2_view.py": "61e91ce5d803127e528dbd73af73389e9805487e346537c88a8081602515e562",
+    "requirements.txt": "d0283f4693b2dc787ad7140d049734b68bdc092528295a9cc76d454cc2706564",
+    "corridor.csv": "566001dab6a7bd32ebdec9e1b1480678aa3658ed681530c4c65795f4643bd029",
+    "profiles.csv": "1bcd865bfebc2fcba0fffda8e8d858544852b0659314b6b44799f8e61fff603b",
+    "trajectory.csv": "61988019ab2423cf9d868479e3ddd8d8ac4fe4e2210468904d1c67ed96ab0df8",
+    "validation.csv": "e234b865565d9a12eb0fcb3c7c206ca741a2583fbc4f88a39b43e5cc2fb7852e"
+  }
+}

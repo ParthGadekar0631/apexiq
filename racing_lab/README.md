@@ -52,3 +52,18 @@ The M1_V1 test expects the three original snapshots. New downloads may differ. L
 
 Install the updated Lab requirements, then run `& $py -m racing_lab.m2_track`.
 This caches the pinned [TUMFTM Monza data](https://github.com/TUMFTM/racetrack-database/tree/e59595d1f3573b30d1ded6a08984935b957688e0) locally. TUM lists LGPL-3.0 and credits [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). No third-party geometry is bundled. The smoothed centerline and image-derived widths support a Monza-inspired experiment only. They are not verified 2025 boundaries.
+
+### Run the first chicane
+
+Use the original archived inputs from M1, then run from the Lab worktree root.
+
+```powershell
+$py = "racing_lab/.venv/Scripts/python.exe"
+& $py -m pip install -r racing_lab/requirements.txt
+& $py -m racing_lab.m2_track
+$env:M2_V1 = "../ApexIQ"
+& $py -m racing_lab.m2 --v1 $env:M2_V1
+& $py -m pytest -q racing_lab/tests -k m2
+```
+
+The first geometry fetch requires network access. Subsequent simulations are offline. Set M2_V1 only for a local integration test with archived data. Open chicane.svg in the printed run folder for the local track and speed view. See [M2 results and assumptions](../docs/racing-lab/m2/README.md).
