@@ -90,7 +90,15 @@ def simulate(track, car, policy, entry_speed, dt=0.01):
             }
         )
         if index != gate:
-            fraction = (track.gates[gate] - s) / (end - s)
+            # Intersect the physical gate normal to the local tangent.
+            station = track.gates[gate]
+            point = track.center(station)
+            tangent = track.center(station, 1)
+            before = (np.array([state.x, state.y]) - point) @ tangent
+            after = (np.array([new.x, new.y]) - point) @ tangent
+            if before > 1e-6 or after < -1e-6 or after <= before:
+                raise ValueError("Gate must be crossed forward")
+            fraction = float(np.clip(-before / (after - before), 0, 1))
             crossings.append((i + fraction) * dt)
             if index == len(track.gates):
                 final = {**samples[-1], "s_m": EXIT, "t_s": crossings[-1]}

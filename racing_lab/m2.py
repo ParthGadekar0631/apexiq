@@ -15,6 +15,7 @@ from .m2_calibration import M1, TRAIN, calibrate
 from .m2_physics import Vehicle
 from .m2_run import Reference, simulate
 from .m2_track import DIGEST, MARGIN, Track, source
+from .m2_view import render
 
 
 def validation(rows, held, outside):
@@ -121,6 +122,7 @@ def run(v1):
         },
     }
     (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+    render(out)
     print(out)
     print(times, fine, difference)
     return out

@@ -2,6 +2,7 @@ import csv
 import json
 import os
 from pathlib import Path
+from xml.etree import ElementTree
 
 import numpy as np
 import pytest
@@ -33,6 +34,8 @@ def test_track_and_shortcut():
 def test_chicane():
     folder = run(Path(os.environ["M2_V1"]))
     report = json.loads((folder / "report.json").read_bytes())
+    for name in ("speed.svg", "chicane.svg"):
+        ElementTree.parse(folder / name)
     assert report["change_pct"] < 0.5
     assert all(np.diff(report["gate_times_s"]) > 0)
     assert report["min_clearance_m"] > 0
