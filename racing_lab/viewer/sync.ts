@@ -1,4 +1,4 @@
-export type Attempt = { frames: number[][]; gates: number[] };
+export type Attempt = { failure?: string; frames: number[][]; gates: number[] };
 export type Pair = {
   case: number;
   grip_scale: number;
@@ -7,9 +7,14 @@ export type Pair = {
   base: Attempt;
   early: Attempt;
   late: Attempt;
+  selected?: Attempt;
+  steps?: number;
+  seed?: number;
+  source?: string;
 };
 export type Data = {
   run: string;
+  selection?: { run: string };
   road: number[][];
   gates: number[];
   runs: Pair[];
@@ -37,4 +42,11 @@ export function poses(a: Attempt, b: Attempt, t: number, distance: boolean) {
     primary,
     distance ? sample(b.frames, primary[1], 1) : sample(b.frames, t),
   ];
+}
+
+export function limit(a: Attempt, b: Attempt, distance: boolean) {
+  const last = b.frames.at(-1)!;
+  if (b.failure) return distance ? sample(a.frames, last[1], 1)[0] : last[0];
+  const end = a.frames.at(-1)![0];
+  return distance ? end : Math.max(end, last[0]);
 }

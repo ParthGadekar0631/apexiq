@@ -11,9 +11,10 @@ import {
   Maximize,
   TriangleAlert,
 } from "lucide-react";
-import { sample, poses, type Attempt, type Data } from "./sync";
+import { sample, poses, limit, type Attempt, type Data } from "./sync";
 import { createScene } from "./scene";
 const data: Data = JSON.parse(document.getElementById("data")!.textContent!);
+const m6 = data.selection;
 const end = (a: Attempt) => a.frames.at(-1)![0];
 const ms = (t: number) => (t > 0 ? "+" : "") + Math.round(t * 1000) + " ms";
 function Toggle({
@@ -216,7 +217,7 @@ function Plot({
 }
 function App() {
   const [index, select] = useState(0),
-    [stage, checkpoint] = useState("250k"),
+    [stage, checkpoint] = useState(m6 ? "Optimized" : "250k"),
     [mode, sync] = useState("Time"),
     [camera, view] = useState("Overhead"),
     [visible, toggle] = useState(true),
@@ -226,11 +227,21 @@ function App() {
     [driver, overlay] = useState("VER");
   const failed = index === -1,
     pair = data.runs[Math.max(0, index)],
-    a = failed ? data.failure! : pair.base,
-    b = failed ? a : stage === "250k" ? pair.late : pair.early;
+    a = failed
+      ? data.failure!
+      : !m6 || stage === "Optimized"
+        ? pair.base
+        : stage === "Old 25k"
+          ? pair.early
+          : pair.late,
+    primary = m6 ? stage : "Optimized",
+    candidate = m6 ? "M6 · " + pair.steps! / 1000 + "k" : "PPO · " + stage,
+    b = failed
+      ? a
+      : (pair.selected ?? (stage === "250k" ? pair.late : pair.early));
   const distance = mode === "Distance",
-    max = distance ? end(a) : Math.max(end(a), end(b));
-  const [x, y] = poses(a, b, t, distance);
+    max = limit(a, b, distance);
+  const [x, y] = poses(a, b, Math.min(t, max), distance);
   const plot = useMemo(
     () => <Plot a={a} b={b} driver={driver} failed={failed} />,
     [a, b, driver, failed],
@@ -284,7 +295,7 @@ function App() {
         <div className="brand">
           <em>///</em> ApexIQ <span>RACING LAB</span>
         </div>
-        <small>MONZA-INSPIRED SIMULATION　 /　 M5</small>
+        <small>MONZA-INSPIRED SIMULATION　 /　 {m6 ? "M6" : "M5"}</small>
       </header>
       <section className="flex heading">
         <div>
@@ -298,25 +309,54 @@ function App() {
             onChange={(e) => {
               const i = +e.target.value;
               select(i);
-              jump(i < 0 ? 0 : data.runs[i].base.gates[1]);
+              start(false);
+              const r = data.runs[Math.max(0, i)];
+              seek(
+                i < 0
+                  ? 0
+                  : (stage === "Old 25k"
+                      ? r.early
+                      : stage === "Old 250k"
+                        ? r.late
+                        : r.base
+                    ).gates[1],
+              );
             }}
           >
             {data.runs.map((r, i) => (
               <option key={i} value={i}>
-                Case {r.case} · {(r.grip_scale * 100).toFixed(2)}% grip
+                {r.source} Case {r.case} · {(r.grip_scale * 100).toFixed(2)}%
+                grip
               </option>
             ))}
             {data.failure && <option value="-1">M3 · DQN failure</option>}
           </select>
           {!failed && (
-            <Toggle
-              items={["25k", "250k"]}
-              value={stage}
-              set={(s) => {
-                checkpoint(s);
-                jump(Math.min(t, end(a)));
-              }}
-            />
+            <>
+              {m6 && <span>M6 · seed {pair.seed} vs</span>}
+              <Toggle
+                items={
+                  m6 ? ["Optimized", "Old 25k", "Old 250k"] : ["25k", "250k"]
+                }
+                value={stage}
+                set={(s) => {
+                  checkpoint(s);
+                  start(false);
+                  const next =
+                    s === "Old 25k"
+                      ? pair.early
+                      : s === "Old 250k"
+                        ? pair.late
+                        : pair.base;
+                  seek(
+                    Math.min(
+                      distance ? sample(next.frames, x[1], 1)[0] : t,
+                      m6 ? limit(next, b, distance) : end(next),
+                    ),
+                  );
+                }}
+              />
+            </>
           )}
         </div>
       </section>
@@ -374,7 +414,9 @@ function App() {
             {Math.min(x[8], y[8]) < 0.25 && (
               <div className="alert">
                 <TriangleAlert />{" "}
-                {failed && t >= max ? "Boundary violation" : "Low clearance"}
+                {(failed || b.failure) && t >= max
+                  ? "Boundary violation"
+                  : "Low clearance"}
               </div>
             )}
           </div>
@@ -383,7 +425,7 @@ function App() {
               aria-label="Replay position"
               type="range"
               min={distance ? 450 : 0}
-              max={distance ? a.frames.at(-1)![1] : max}
+              max={distance ? (b.failure ? b : a).frames.at(-1)![1] : max}
               value={distance ? x[1] : t}
               step="any"
               onChange={(e) =>
@@ -418,7 +460,8 @@ function App() {
                 value={mode}
                 set={(s) => {
                   sync(s);
-                  jump(Math.min(t, end(a)));
+                  start(false);
+                  seek(Math.min(t, limit(a, b, s === "Distance")));
                 }}
               />
             </div>
@@ -429,23 +472,25 @@ function App() {
                 </button>
               )}
               {!failed &&
-                [1, 2].map((i) => (
-                  <button key={i} onClick={() => jump(a.gates[i])}>
-                    T{i} · {ms(b.gates[i] - a.gates[i])}
-                  </button>
-                ))}
-              {!failed && (
+                [1, 2]
+                  .filter((i) => i < b.gates.length)
+                  .map((i) => (
+                    <button key={i} onClick={() => jump(a.gates[i])}>
+                      T{i} · {ms(b.gates[i] - a.gates[i])}
+                    </button>
+                  ))}
+              {!failed && !b.failure && (
                 <button
                   onClick={() =>
                     jump(distance ? sample(a.frames, tight[1], 1)[0] : tight[0])
                   }
                 >
-                  PPO min · {tight[8].toFixed(2)} m
+                  {m6 ? "M6" : "PPO"} min · {tight[8].toFixed(2)} m
                 </button>
               )}
               <button onClick={() => jump(max)}>
                 <Flag />
-                {failed ? "Failure" : "Finish"}
+                {failed || b.failure ? "Failure" : "Finish"}
               </button>
             </div>
           </div>
@@ -463,23 +508,38 @@ function App() {
           ) : (
             <>
               <div className="result">
-                <small>FINISH GAP　 /　 PPO − OPTIMIZED</small>
-                <div className="flex">
-                  <strong>{ms(delta)}</strong>
-                  <span>
-                    {delta > 0
-                      ? "Optimized wins"
-                      : delta < 0
-                        ? "PPO wins"
-                        : "Tie"}
-                  </span>
-                </div>
-                <code>
-                  {end(a).toFixed(3)} s　 /　{end(b).toFixed(3)} s
-                </code>
+                {b.failure ? (
+                  <>
+                    <small>NO FINISH · {candidate}</small>
+                    <p className="warn">{b.failure}</p>
+                    <code>
+                      {primary} · {end(a).toFixed(3)} s
+                    </code>
+                  </>
+                ) : (
+                  <>
+                    <small>
+                      FINISH GAP　 /　 {m6 ? "M6" : "PPO"} −{" "}
+                      {primary.toUpperCase()}
+                    </small>
+                    <div className="flex">
+                      <strong>{ms(delta)}</strong>
+                      <span>
+                        {delta > 0
+                          ? primary + " wins"
+                          : delta < 0
+                            ? (m6 ? "M6" : "PPO") + " wins"
+                            : "Tie"}
+                      </span>
+                    </div>
+                    <code>
+                      {end(a).toFixed(3)} s　 /　{end(b).toFixed(3)} s
+                    </code>
+                  </>
+                )}
               </div>
-              <Metrics r={x} title="Optimized" />
-              <Metrics r={y} title={"PPO · " + stage} second />
+              <Metrics r={x} title={primary} />
+              <Metrics r={y} title={candidate} second />
             </>
           )}
         </aside>
@@ -559,8 +619,10 @@ function App() {
       <footer>
         {failed
           ? "M3 · Nominal grip · DQN steering only"
-          : data.run +
-            " · PPO seed 84 · No speed reference · Entry " +
+          : (m6 ? m6.run + " · " + pair.source : data.run) +
+            " · PPO seed " +
+            (pair.seed ?? 84) +
+            " · No speed reference · Entry " +
             (a.frames[0][5] * 3.6).toFixed(1) +
             " km/h · Offset " +
             pair.lateral_m.toFixed(2) +

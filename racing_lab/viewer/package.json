@@ -19,6 +19,8 @@
   "scripts": {
     "build": "node node_modules/typescript/bin/tsc && node build.mjs",
     "check": "node node_modules/typescript/bin/tsc",
-    "test": "node --experimental-strip-types sync.test.mjs"
+    "test": "node --experimental-strip-types sync.test.mjs",
+    "build:m6": "node node_modules/typescript/bin/tsc && node build.mjs --m6",
+    "test:m6": "node --experimental-strip-types m6.test.mjs"
   }
 }
