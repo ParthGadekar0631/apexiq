@@ -114,3 +114,7 @@ Full simulation requires the local M2 geometry cache and original M3 checkpoint 
 ```
 
 The serial replay can resume interrupted cases in its original folder. Keep that folder tied to its input lock and code version. For local parity tests alone set M4_RUN to racing_lab/runs/M4-20261226T223653.185891Z. Leave it unset without the archived checkpoints.
+
+## M5 · Interactive 3D replay
+
+See the [offline viewer guide, model card and test log](../docs/racing-lab/m5/README.md). Generated HTML and replay JSON stay local.
