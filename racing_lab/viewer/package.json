@@ -1,0 +1,24 @@
+{
+  "name": "apexiq-replay",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
+    "esbuild": "0.28.2",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "build": "node node_modules/typescript/bin/tsc && node build.mjs",
+    "check": "node node_modules/typescript/bin/tsc",
+    "test": "node --experimental-strip-types sync.test.mjs"
+  }
+}
