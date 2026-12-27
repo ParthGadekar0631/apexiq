@@ -118,3 +118,30 @@ The serial replay can resume interrupted cases in its original folder. Keep that
 ## M5 · Interactive 3D replay
 
 See the [offline viewer guide, model card and test log](../docs/racing-lab/m5/README.md). Generated HTML and replay JSON stay local.
+
+## M6 · Pace-relative PPO and early stopping
+
+[Protocol, results and replay guide](../docs/racing-lab/m6/README.md). Use the same pinned Lab Python environment, M4 archive with its M3 checkpoints and M2 geometry cache, and Node setup as M5. Keep weights, data and generated viewer files local.
+
+```powershell
+$py = "racing_lab/.venv/Scripts/python.exe"
+$env:M4_RUN = "racing_lab/runs/M4-20261226T223653.185891Z"
+$env:M6_RUN = "racing_lab/runs/M6-20261227T052628.093923Z"
+$env:M0_WEIGHTS = "$HOME/Downloads/racer_weights.npz"
+
+# For a fresh experiment run the following and set M6_RUN to its printed folder.
+# & $py -m racing_lab.m6_train
+# & $py -m racing_lab.m6_score $env:M6_RUN $env:M4_RUN --workers 6
+# & $py -m racing_lab.m6_report $env:M6_RUN
+
+# For the archived experiment use its existing scores and private checkpoints.
+& $py -m racing_lab.m6_export $env:M6_RUN $env:M4_RUN --weights $env:M0_WEIGHTS
+& $py -m pytest -q racing_lab/tests -k m6
+Push-Location racing_lab/viewer
+npm ci
+npm run build:m6
+npm run test:m6
+Pop-Location
+```
+
+Open racing_lab/viewer/dist/m6.html. Omit --weights to exclude the separate DQN diagnostic. Use the M5 commands to rebuild the original index.html. A source checkout alone lacks the local models and geometry. The scorer defaults to one process. More workers use separate GEOS trees and preserve case order. Score files are created once per experiment.

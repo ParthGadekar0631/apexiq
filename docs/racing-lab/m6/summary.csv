@@ -1,0 +1,8 @@
+candidate,reference,pairs,wins,median_ms,lower_ms,upper_ms
+selected,optimized,597,597,,,
+selected,old25,597,597,,,
+selected,old250,597,597,,,
+selected,new25,596,476,,,
+new25,old25,599,599,,,
+old25,optimized,600,217,2.11916,1.71723,2.48952
+old250,optimized,600,0,63.75113,62.90924,64.85042

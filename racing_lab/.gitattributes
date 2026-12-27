@@ -1,0 +1,3 @@
+# Preserve the exact source bytes recorded by the M6 checkpoint lock.
+m6_design.py text eol=lf
+m6_train.py text eol=crlf

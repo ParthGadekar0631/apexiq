@@ -1,0 +1,9 @@
+candidate,reference,attempts,candidate_invalid,reference_invalid,pairs,wins,valid_pair_median_ms,candidate_min_m,reference_min_m
+selected,optimized,600,3,0,597,597,-179.58,0.00366,0.36574
+selected,old25,600,3,0,597,597,-177.44,0.00366,0.31306
+selected,old250,600,3,0,597,597,-266.88,0.00366,0.1137
+selected,new25,600,3,1,596,476,-24.095,0.00366,0.00951
+new25,old25,600,1,0,599,599,-165.21,0.00951,0.31306
+new25,optimized,600,1,0,599,599,-157.6,0.00951,0.36574
+old25,optimized,600,0,0,600,217,2.155,0.31306,0.36574
+old250,optimized,600,0,0,600,0,70.085,0.1137,0.36574
