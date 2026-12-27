@@ -4,3 +4,6 @@
 runs/
 checkpoints/
 .env.*
+viewer/dist/
+viewer/output/
+viewer/.playwright-cli/
