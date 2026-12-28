@@ -15,7 +15,7 @@ from .m10_design import MODES, cases
 CONTROLS = ("aware",)
 
 
-def read(folder):
+def read(folder, modes=MODES):
     starts = {c["case"]: c for c in cases()}
     matrix = {}
     with (folder / "scores.csv").open() as f:
@@ -25,7 +25,7 @@ def read(folder):
             if (
                 key in matrix
                 or i not in starts
-                or mode not in MODES
+                or mode not in modes
                 or seed not in ((0,) if mode in CONTROLS else ALL_SEEDS)
             ):
                 raise ValueError("Unexpected or duplicate result")
@@ -37,11 +37,7 @@ def read(folder):
                     for k in ("t1_s", "t2_s", "join_s", "curva_s", "t4_s", "t5_s", "seconds")
                 ]
                 if (
-                    not (
-                        0 < t[0]
-                        and all(a < b for a, b in itertools.pairwise(t))
-                        and t[-1] <= 60
-                    )
+                    not (0 < t[0] and all(a < b for a, b in itertools.pairwise(t)) and t[-1] <= 60)
                     or row["reason"]
                     or not float(row["clearance_m"]) >= 0
                 ):
@@ -54,7 +50,7 @@ def read(folder):
             ):
                 raise ValueError("Missing outcome")
             matrix[key] = row
-    expected = len(starts) * (len(CONTROLS) + (len(MODES) - len(CONTROLS)) * len(ALL_SEEDS))
+    expected = len(starts) * (len(CONTROLS) + (len(modes) - len(CONTROLS)) * len(ALL_SEEDS))
     if len(matrix) != expected:
         raise ValueError("Missing pairs")
     return matrix
