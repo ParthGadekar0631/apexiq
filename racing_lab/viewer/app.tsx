@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
+import { Tyres } from "./tyres";
 import { createRoot } from "react-dom/client";
 import {
   Play,
@@ -15,15 +16,16 @@ import { sample, poses, limit, type Attempt, type Data } from "./sync";
 import { createScene } from "./scene";
 const data: Data = JSON.parse(document.getElementById("data")!.textContent!);
 const m6 = data.selection;
-const m11 = data.version === 7;
+const m12 = data.version === 8;
+const m11 = m12 || data.version === 7;
 const m10 = m11 || data.version === 6;
-const generation = m11 ? "M11" : "M10";
+const generation = m12 ? "M12" : m11 ? "M11" : "M10";
 const m9 = m10 || data.version === 5;
 const m8 = data.version === 4 || m9;
 const origin = data.gates[0],
   span = data.gates.at(-1)! - origin;
 const ticks = Array.from({ length: 6 }, (_, i) => origin + (span * i) / 5);
-const firstTurn = m10 ? 1 : m9 ? 2 : 1;
+const firstTurn = m12 ? 8 : m10 ? 1 : m9 ? 2 : 1;
 function referenceCar(pair: Data["runs"][number], name: string) {
   if (name === "Live" || name === "PPO live") return pair.variants!.live;
   if (name === "M10") return pair.variants!.m10;
@@ -234,7 +236,9 @@ function Plot({
         </>
       )}
       {[a, ...(failed ? [] : [b])].map((d, i) => {
-        const marks = (m10 ? [450, 1800] : [origin]).map((s) =>
+        const marks = (
+          m12 ? [450, 1800, 2400, 2700] : m10 ? [450, 1800] : [origin]
+        ).map((s) =>
           d.frames.find((r) => r[1] >= s && r[7] < (m10 ? -0.16 : -0.05)),
         );
         return (
@@ -281,9 +285,10 @@ function Grip({
   go: (s: number) => void;
 }) {
   const reading = gripAt(b, y[0]);
-  const baseline =
-    m11 &&
-    data.runs.some((p) => p.variants?.m10 === a || p.variants?.coast === a)
+  const baseline = m12
+    ? a
+    : m11 &&
+        data.runs.some((p) => p.variants?.m10 === a || p.variants?.coast === a)
       ? a
       : m10
         ? data.runs.find((pair) => pair.variants?.m8 === a)?.variants?.m8
@@ -350,7 +355,7 @@ function Grip({
     <section className="chart grip">
       <div className="flex wrap">
         <h2>
-          Surface grip{" "}
+          {m12 ? "Effective grip" : "Surface grip"}{" "}
           <small>
             AT {m10 ? generation : "M8"} · {y[1].toFixed(1)} M
           </small>
@@ -411,10 +416,20 @@ const route = m9
       .map((r) => [(r[1] + r[3]) / 2, -(r[2] + r[4]) / 2].join(","))
       .join(" ")
   : "";
+const roadBox = (() => {
+  const x = data.road.map((r) => r[1]),
+    y = data.road.map((r) => -r[2]);
+  return [
+    Math.min(...x) - 90,
+    Math.min(...y) - 90,
+    Math.max(...x) - Math.min(...x) + 180,
+    Math.max(...y) - Math.min(...y) + 180,
+  ].join(" ");
+})();
 function App() {
   const [index, select] = useState(0),
     [reference, compare] = useState(
-      m11 ? "M10" : m10 ? "M8" : m9 ? "Aware" : "Entry",
+      m12 ? "M11" : m11 ? "M10" : m10 ? "M8" : m9 ? "Aware" : "Entry",
     ),
     [stage, checkpoint] = useState(
       m8 ? "Noisy" : m7 ? "M7" : m6 ? "Optimized" : "250k",
@@ -539,129 +554,177 @@ function App() {
       <section className="flex heading">
         <div>
           <small className="accent">
-            ITALY　 /　 TURNS {m10 ? "01 — 05" : m9 ? "03 — 05" : "01 — 02"}
+            ITALY　 /　 TURNS{" "}
+            {m12 ? "01 — 07" : m10 ? "01 — 05" : m9 ? "03 — 05" : "01 — 02"}
           </small>
           <h1>
             {m10
-              ? "Rettifilo to Roggia"
+              ? m12
+                ? "Rettifilo to Lesmo"
+                : "Rettifilo to Roggia"
               : m9
                 ? "Curva Grande & Roggia"
                 : "Variante del Rettifilo"}
           </h1>
         </div>
         <div className="tools">
-          <select
-            aria-label="Scenario"
-            value={index}
-            onChange={(e) => {
-              const i = +e.target.value;
-              select(i);
-              start(false);
-              const r = data.runs[Math.max(0, i)];
-              seek(
-                i < 0
-                  ? 0
-                  : (m8
-                      ? referenceCar(r, reference)
-                      : stage === "Old 25k"
-                        ? r.early
-                        : stage === "Old 250k"
-                          ? r.late
-                          : r.base
-                    ).gates[firstTurn],
-              );
-            }}
-          >
-            {data.runs.map((r, i) => (
-              <option key={i} value={i}>
-                {r.source} Case {r.case} · {pct(r.grip_scale)}
-                {m8 && r.target !== r.grip_scale
-                  ? " → " + pct(r.target!)
-                  : " grip"}
-              </option>
-            ))}
-            {data.failure && <option value="-1">M3 · DQN failure</option>}
-          </select>
-          {!failed && (
+          {m12 ? (
             <>
-              {m8 && (
+              <span>Tyres</span>
+              <select
+                aria-label="Scenario"
+                value={pair.case}
+                onChange={(e) => {
+                  const next = data.runs.findIndex(
+                    (r) => r.case === +e.target.value && r.seed === pair.seed,
+                  );
+                  select(next);
+                  start(false);
+                  seek(data.runs[next].base.gates[8]);
+                }}
+              >
+                {data.runs
+                  .filter((r) => r.seed === pair.seed)
+                  .map((r) => (
+                    <option key={r.case} value={r.case}>
+                      {r.source} · {r.base.grip![0][6].toFixed(0)}°C ·{" "}
+                      {pct(r.base.grip![0][7])} wear
+                    </option>
+                  ))}
+              </select>
+              <span>Seed</span>
+              <Toggle
+                items={data.runs
+                  .filter((r) => r.case === pair.case)
+                  .map((r) => String(r.seed))}
+                value={String(pair.seed)}
+                set={(seed) => {
+                  const next = data.runs.findIndex(
+                    (r) => r.seed === +seed && r.case === pair.case,
+                  );
+                  select(next);
+                  start(false);
+                  seek(sample(data.runs[next].base.frames, x[1], 1)[0]);
+                }}
+              />
+            </>
+          ) : (
+            <>
+              {" "}
+              <select
+                aria-label="Scenario"
+                value={index}
+                onChange={(e) => {
+                  const i = +e.target.value;
+                  select(i);
+                  start(false);
+                  const r = data.runs[Math.max(0, i)];
+                  seek(
+                    i < 0
+                      ? 0
+                      : (m8
+                          ? referenceCar(r, reference)
+                          : stage === "Old 25k"
+                            ? r.early
+                            : stage === "Old 250k"
+                              ? r.late
+                              : r.base
+                        ).gates[firstTurn],
+                  );
+                }}
+              >
+                {data.runs.map((r, i) => (
+                  <option key={i} value={i}>
+                    {r.source} Case {r.case} · {pct(r.grip_scale)}
+                    {m8 && r.target !== r.grip_scale
+                      ? " → " + pct(r.target!)
+                      : " grip"}
+                  </option>
+                ))}
+                {data.failure && <option value="-1">M3 · DQN failure</option>}
+              </select>
+              {!failed && (
                 <>
-                  <span>{m9 ? "Reference" : "M7"}</span>
+                  {m8 && (
+                    <>
+                      <span>{m9 ? "Reference" : "M7"}</span>
+                      <Toggle
+                        items={
+                          m10
+                            ? m11
+                              ? ["M10", "Brake only", "Aware", "PPO live"]
+                              : ["M8", "Aware", "PPO live"]
+                            : m9
+                              ? ["Nominal", "Aware", "PPO live"]
+                              : ["Entry", "Live"]
+                        }
+                        value={reference}
+                        set={(v) => {
+                          const next = referenceCar(pair, v);
+                          start(false);
+                          compare(v);
+                          seek(
+                            Math.min(
+                              distance ? sample(next.frames, x[1], 1)[0] : t,
+                              limit(next, b, distance),
+                            ),
+                          );
+                        }}
+                      />
+                      <span>{policyName}</span>
+                    </>
+                  )}
+                  {m7 && <span>Ghost · seed {pair.seed}</span>}
+                  {m6 && <span>M6 · seed {pair.seed} vs</span>}
                   <Toggle
                     items={
-                      m10
-                        ? m11
-                          ? ["M10", "Brake only", "Aware", "PPO live"]
-                          : ["M8", "Aware", "PPO live"]
-                        : m9
-                          ? ["Nominal", "Aware", "PPO live"]
-                          : ["Entry", "Live"]
+                      m8
+                        ? ["Clean", "Noisy", "Stress"]
+                        : m7
+                          ? ["M6", "M7"]
+                          : m6
+                            ? ["Optimized", "Old 25k", "Old 250k"]
+                            : ["25k", "250k"]
                     }
-                    value={reference}
-                    set={(v) => {
-                      const next = referenceCar(pair, v);
+                    value={stage}
+                    set={(s) => {
+                      checkpoint(s);
                       start(false);
-                      compare(v);
+                      if (m8) {
+                        seek(
+                          Math.min(
+                            t,
+                            limit(a, pair.variants![s.toLowerCase()], distance),
+                          ),
+                        );
+                        return;
+                      }
+                      const next =
+                        s === "Old 25k"
+                          ? pair.early
+                          : s === "Old 250k"
+                            ? pair.late
+                            : pair.base;
                       seek(
                         Math.min(
                           distance ? sample(next.frames, x[1], 1)[0] : t,
-                          limit(next, b, distance),
+                          m7
+                            ? limit(
+                                next,
+                                s === "M7" ? pair.late : pair.early,
+                                distance,
+                              )
+                            : m6
+                              ? limit(next, b, distance)
+                              : end(next),
                         ),
                       );
                     }}
                   />
-                  <span>{policyName}</span>
                 </>
               )}
-              {m7 && <span>Ghost · seed {pair.seed}</span>}
-              {m6 && <span>M6 · seed {pair.seed} vs</span>}
-              <Toggle
-                items={
-                  m8
-                    ? ["Clean", "Noisy", "Stress"]
-                    : m7
-                      ? ["M6", "M7"]
-                      : m6
-                        ? ["Optimized", "Old 25k", "Old 250k"]
-                        : ["25k", "250k"]
-                }
-                value={stage}
-                set={(s) => {
-                  checkpoint(s);
-                  start(false);
-                  if (m8) {
-                    seek(
-                      Math.min(
-                        t,
-                        limit(a, pair.variants![s.toLowerCase()], distance),
-                      ),
-                    );
-                    return;
-                  }
-                  const next =
-                    s === "Old 25k"
-                      ? pair.early
-                      : s === "Old 250k"
-                        ? pair.late
-                        : pair.base;
-                  seek(
-                    Math.min(
-                      distance ? sample(next.frames, x[1], 1)[0] : t,
-                      m7
-                        ? limit(
-                            next,
-                            s === "M7" ? pair.late : pair.early,
-                            distance,
-                          )
-                        : m6
-                          ? limit(next, b, distance)
-                          : end(next),
-                    ),
-                  );
-                }}
-              />
             </>
-          )}
+          )}{" "}
         </div>
       </section>
       <div className="grid">
@@ -711,9 +774,19 @@ function App() {
               <svg
                 className="sectorMap"
                 aria-label={
-                  m10 ? "T1 to T5 sector position" : "T3 to T5 sector position"
+                  m12
+                    ? "T1 to T7 sector position"
+                    : m10
+                      ? "T1 to T5 sector position"
+                      : "T3 to T5 sector position"
                 }
-                viewBox={m10 ? "350 -90 1550 1100" : "1080 -70 800 1030"}
+                viewBox={
+                  m12
+                    ? roadBox
+                    : m10
+                      ? "350 -90 1550 1100"
+                      : "1080 -70 800 1030"
+                }
               >
                 <polyline
                   points={route}
@@ -735,23 +808,33 @@ function App() {
             <div className="hud">
               {failed
                 ? "DQN"
-                : m9 && (m10 ? y : x)[1] >= 1200
-                  ? (m10 ? y : x)[1] < 1800
-                    ? "Curva Grande"
-                    : (m10 ? y : x)[1] < 2110
-                      ? "Roggia approach"
-                      : (m10 ? y : x)[1] < 2170
-                        ? "T4 · Left"
-                        : (m10 ? y : x)[1] < 2220
-                          ? "T5 · Right"
-                          : "Exit"
-                  : (m10 ? y : x)[1] < 900
-                    ? "Approach"
-                    : (m10 ? y : x)[1] < 952
-                      ? "Turn 01"
-                      : (m10 ? y : x)[1] < 995
-                        ? "Turn 02"
-                        : "Exit"}
+                : m12 && y[1] >= 2400
+                  ? y[1] < 2510
+                    ? "Lesmo approach"
+                    : y[1] < 2700
+                      ? "T6 · Lesmo 1"
+                      : y[1] < 2820
+                        ? "Between Lesmos"
+                        : y[1] < 2970
+                          ? "T7 · Lesmo 2"
+                          : "Lesmo exit"
+                  : m9 && (m10 ? y : x)[1] >= 1200
+                    ? (m10 ? y : x)[1] < 1800
+                      ? "Curva Grande"
+                      : (m10 ? y : x)[1] < 2110
+                        ? "Roggia approach"
+                        : (m10 ? y : x)[1] < 2170
+                          ? "T4 · Left"
+                          : (m10 ? y : x)[1] < 2220
+                            ? "T5 · Right"
+                            : "Exit"
+                    : (m10 ? y : x)[1] < 900
+                      ? "Approach"
+                      : (m10 ? y : x)[1] < 952
+                        ? "Turn 01"
+                        : (m10 ? y : x)[1] < 995
+                          ? "Turn 02"
+                          : "Exit"}
               　 /　{(m10 ? y : x)[1].toFixed(1)} m
             </div>
             {m8 && (
@@ -849,7 +932,14 @@ function App() {
                 </button>
               )}
               {!failed &&
-                (m10 ? [1, 2, 3, 4, 5, 6] : m9 ? [1, 2, 3] : [1, 2])
+                (m12
+                  ? [1, 2, 4, 5, 6, 7, 8, 9]
+                  : m10
+                    ? [1, 2, 3, 4, 5, 6]
+                    : m9
+                      ? [1, 2, 3]
+                      : [1, 2]
+                )
                   .filter((i) => i < b.gates.length && i < a.gates.length)
                   .map((i) => (
                     <button
@@ -859,7 +949,18 @@ function App() {
                       }
                     >
                       {m10
-                        ? ["", "T1", "T2", "1200 m", "T3 exit", "T4", "T5"][i]
+                        ? [
+                            "",
+                            "T1",
+                            "T2",
+                            "1200 m",
+                            "T3 exit",
+                            "T4",
+                            "T5",
+                            "2400 m",
+                            "Lesmo 1",
+                            "Lesmo 2",
+                          ][i]
                         : m9 && i === 1
                           ? "T3 exit"
                           : "T" + (m9 ? i + 2 : i)}{" "}
@@ -934,6 +1035,15 @@ function App() {
           )}
         </aside>
       </div>
+      {m12 && (
+        <Tyres
+          a={a}
+          b={b}
+          x={x}
+          y={y}
+          go={(s) => jump(sample(distance ? a.frames : b.frames, s, 1)[0])}
+        />
+      )}
       {m8 && (
         <Grip
           a={a}
@@ -1025,7 +1135,10 @@ function App() {
               {m11 ? "held-out" : "matched"} laps.{" "}
             </span>
           )}
-          {m11 &&
+          {m12 &&
+            "Coral M12 and lime M11 share M11 physics, the same starting tyres and the same noisy sensors. Temperature and wear are simulated. "}
+          {!m12 &&
+            m11 &&
             "Coral follows M11. Lime shows the reference. M10 uses earlier physics. Brake only disables lateral grip updates. Aware and PPO live use exact grip. Slip and aerodynamic forces are simulated. "}
           {!m11 &&
             m10 &&

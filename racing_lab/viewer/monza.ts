@@ -47,7 +47,7 @@ export function circuit(scene: T.Scene, road: number[][]) {
   const crowns = new T.InstancedMesh(
     new T.IcosahedronGeometry(1, 1),
     new T.MeshLambertMaterial(),
-    9000,
+    13500,
   );
   for (const m of [solid, crowd, crowns]) {
     m.count = 0;
@@ -144,7 +144,7 @@ export function circuit(scene: T.Scene, road: number[][]) {
   for (const side of [-1, 1]) {
     const pos: number[] = [],
       uv: number[] = [];
-    for (let s = 432; s <= 2544; s += 4) {
+    for (let s = 432; s <= road.at(-1)![0] - 4; s += 4) {
       const { beam, xy, angle } = station(s, side);
       beam(0, 6.53, 2.1, 0.094, 0.094, 2.8, 0x515a61);
       const a = xy(0, 6.53),
@@ -202,12 +202,15 @@ export function circuit(scene: T.Scene, road: number[][]) {
     g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
     scene.add(new T.Mesh(g, fence));
   }
-  for (const apex of [930, 2147.5]) {
+  for (const apex of road.at(-1)![0] > 3000
+    ? [930, 2147.5, 2602, 2872]
+    : [930, 2147.5]) {
     for (const d of [200, 150, 100, 50]) {
-      const { beam, sign } = station(apex - d, apex === 930 ? 1 : -1);
+      const { beam, sign } = station(apex - d, apex === 2147.5 ? -1 : 1);
       beam(0, 4.9, 1.23, 0.1, 0.1, 2.5, 0x555759);
       sign(String(d), 4.9, 2.53, 1.5, 1.38, true);
     }
+    if (apex > 2400) continue;
     const { beam, width } = station(apex - 232, 1);
     for (const v of [5, -width - 5]) beam(0, v, 3.5, 0.48, 0.48, 7, 0x303944);
     beam(0, -width / 2, 6.68, 0.42, width + 10, 1.87, 0x111d2f);
@@ -273,7 +276,7 @@ export function circuit(scene: T.Scene, road: number[][]) {
     beam(0, 16, 9.54, 47, 12, 0.21, 0xf0eee4);
     beam(0, 10, 9.36, 47, 0.2, 0.56, 0xac292b);
   }
-  for (let s = 480; s < 2400; s += 80) {
+  for (let s = 480; s < road.at(-1)![0] - 150; s += 80) {
     const side = s % 160 === 0 ? 1 : -1;
     station(s, side).sign(
       s % 240 ? "MONZA" : "APEXIQ",

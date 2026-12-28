@@ -164,7 +164,9 @@ function landscape(scene: T.Scene, road: number[][]) {
       const kerb =
         !detailed ||
         (r[0] >= 870 && r[0] <= 1040) ||
-        (r[0] > 2090 && r[0] < 2260);
+        (r[0] > 2090 && r[0] < 2260) ||
+        (r[0] > 2510 && r[0] < 2660) ||
+        (r[0] > 2810 && r[0] < 2940);
       strip(
         0,
         1.1,
