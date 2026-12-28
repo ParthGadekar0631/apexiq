@@ -145,3 +145,30 @@ Pop-Location
 ```
 
 Open racing_lab/viewer/dist/m6.html. Omit --weights to exclude the separate DQN diagnostic. Use the M5 commands to rebuild the original index.html. A source checkout alone lacks the local models and geometry. The scorer defaults to one process. More workers use separate GEOS trees and preserve case order. Score files are created once per experiment.
+
+## M7 · Grip-aware PPO
+
+[Decision, methods and replay guide](../docs/racing-lab/m7/README.md). Use the pinned Lab environment and the private M4 and M6 archives described above. Run from the Lab worktree root. Keep generated HTML, geometry, JSON replay and weights local.
+
+```powershell
+$py = "racing_lab/.venv/Scripts/python.exe"
+$env:M4_RUN = "racing_lab/runs/M4-20261226T223653.185891Z"
+$env:M6_RUN = "racing_lab/runs/M6-20261227T052628.093923Z"
+$env:M7_RUN = "racing_lab/runs/M7-20261228T063517.093905Z"
+
+# For a new experiment, use the printed M7 folder instead of the archive.
+# & $py -m racing_lab.m7_train $env:M6_RUN --workers 5
+# & $py -m racing_lab.m7_score $env:M7_RUN $env:M6_RUN --workers 6
+# & $py -m racing_lab.m7_report $env:M7_RUN
+
+# The archived folder already has its own scores and model selection.
+& $py -m racing_lab.m7_export $env:M7_RUN $env:M6_RUN $env:M4_RUN
+& $py -m pytest -q racing_lab/tests -k m7
+Push-Location racing_lab/viewer
+npm ci
+npm run build:m7
+npm run test:m7
+Pop-Location
+```
+
+Open racing_lab/viewer/dist/m7.html. Without private files the committed scores still support offline report verification. Leave M7_RUN unset to skip the archived checkpoint test. The replay examples and regression test are specific to the archived experiment.
