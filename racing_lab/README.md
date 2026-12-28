@@ -318,3 +318,23 @@ Pop-Location
 ```
 
 Open racing_lab/viewer/dist/m12.html. For a source-only audit run `python -m pytest -q racing_lab/tests/test_m12_evidence.py -k pairing` in the Lab environment. The published summary includes the additional 10 ms timing sensitivity check derived from the archived scores.
+
+## M13 | Full Monza
+
+See [assumptions and results](../docs/racing-lab/m13/README.md). Use the M12 local setup and verified M6, M7 and M12 archives, pinned M2 geometry and M11 formula11.json asset. Run from the Racing Lab worktree root. The scorer regenerates the two evidence CSVs and local replay data. Geometry, models and the bundled viewer stay local.
+
+```powershell
+$py = "racing_lab/.venv/Scripts/python.exe"
+$twelve = "racing_lab/runs/M12-20261228T205910.418724Z"
+$seven = "racing_lab/runs/M7-20261228T063517.093905Z"
+$six = "racing_lab/runs/M6-20261227T052628.093923Z"
+& $py -m racing_lab.m13_score $twelve $seven $six
+& $py -m pytest -q racing_lab/tests/test_m13.py
+Push-Location racing_lab/viewer
+npm ci
+npm run build:m13
+npm run test:m13
+Pop-Location
+```
+
+Open racing_lab/viewer/dist/m13.html. Choose two strategies, select a lap bar and jump to Ascari or Parabolica. Adjust pit loss to see where the outcome changes. For an archive-free evidence check use the same pytest command with `-k matched_evidence`.
