@@ -1,7 +1,11 @@
 import * as T from "three";
 import { type Attempt, sample } from "./sync";
+import { formula, asphalt } from "./formula";
+import { lighting } from "./lighting";
+const modern = !!document.getElementById("formula");
 const V = T.Vector3;
 function car(scene: T.Scene, tint: number, ghost: boolean, start: number) {
+  if (modern) return formula(scene, tint, ghost, start);
   const body = new T.Group();
   scene.add(body);
   function part(
@@ -166,16 +170,18 @@ function landscape(scene: T.Scene, road: number[][]) {
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
   g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-  scene.add(
-    new T.Mesh(
-      g,
-      new T.MeshBasicMaterial({ side: T.DoubleSide, vertexColors: true }),
-    ),
+  const pavement = new T.Mesh(
+    g,
+    modern
+      ? asphalt(g)
+      : new T.MeshBasicMaterial({ side: T.DoubleSide, vertexColors: true }),
   );
+  pavement.receiveShadow = modern;
+  scene.add(pavement);
   const trees = new T.InstancedMesh(
-    new T.IcosahedronGeometry(1, 0),
+    new T.IcosahedronGeometry(1, modern ? 1 : 0),
     new T.MeshLambertMaterial(),
-    1200,
+    modern ? 3000 : 1200,
   );
   const dummy = new T.Object3D();
   for (let i = 0; i < trees.count; i++) {
@@ -200,6 +206,7 @@ function landscape(scene: T.Scene, road: number[][]) {
       new T.Color([0x164437, 0x2b5837, 0x416436, 0x325134][i % 4]),
     );
   }
+  trees.castShadow = modern;
   scene.add(trees);
 }
 function line(
@@ -237,27 +244,42 @@ export function createScene(
     camera = new T.PerspectiveCamera(43, 1, 0.1, 550);
   scene.background = new T.Color(0xb9d6eb);
   scene.fog = new T.Fog(0xb9d6eb, 78, 290);
-  scene.add(new T.HemisphereLight(0xffffff, 0xb3bac8, 1.75));
+  scene.add(new T.HemisphereLight(0xffffff, 0xb3bac8, modern ? 0.32 : 1.75));
   const light = new T.DirectionalLight(0xfff2d9, 2.15);
   light.position.set(-30, 40, 60);
   scene.add(light);
   landscape(scene, road);
-  const a = car(scene, failed ? 0xff6451 : 0xc2fa48, false, base.frames[0][1]),
-    b = car(scene, 0xff674f, true, other.frames[0][1]);
-  line(scene, base.frames, failed ? 0xff6451 : 0xc2fa48, false);
-  const overlay = line(scene, other.frames, 0xff654d, true);
+  const fx = modern
+    ? lighting(renderer, scene, camera, light, road[960])
+    : null;
+  const a = car(scene, failed ? 0xff6451 : 0xc2fa48, modern, base.frames[0][1]),
+    b = car(scene, 0xff674f, !modern, other.frames[0][1]);
+  const referenceLine = line(
+    scene,
+    base.frames,
+    failed ? 0xff6451 : 0xc2fa48,
+    modern,
+  );
+  const overlay = line(scene, other.frames, 0xff654d, !modern);
   function render(row: number[], ghost: number[], view: string, show: boolean) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    if (canvas.width !== w || canvas.height !== h) {
+    if (canvas.width !== w || canvas.height !== h || camera.aspect !== w / h) {
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
+      if (modern) camera.fov = 43 + Math.max(0, 1.45 - camera.aspect) * 27;
       camera.updateProjectionMatrix();
     }
-    a(row, true);
-    b(ghost, show);
-    overlay.visible = show;
+    a(
+      row,
+      !modern ||
+        (show && Math.hypot(row[2] - ghost[2], row[3] - ghost[3]) > 0.45),
+    );
+    b(ghost, modern || show);
+    overlay.visible = modern || show;
+    referenceLine.visible = !modern || show;
+    if (modern) row = ghost;
     const p = new V(row[2], row[3], 0),
       dir = new V(Math.cos(row[4]), Math.sin(row[4]), 0);
     camera.up.set(0, 0, 1);
@@ -265,9 +287,16 @@ export function createScene(
       camera.up.set(0, 1, 0);
       camera.position.copy(p).add(new V(0, 0, 69));
       camera.lookAt(p);
+    } else if (view === "Front") {
+      camera.position
+        .copy(p)
+        .addScaledVector(dir, 6.7)
+        .addScaledVector(new V(-dir.y, dir.x, 0), -4.4);
+      camera.position.z = 1.52;
+      camera.lookAt(p.addScaledVector(dir, 2.1).setZ(0.54));
     } else if (view === "Chase") {
-      camera.position.copy(p).addScaledVector(dir, -9);
-      camera.position.z = 4.65;
+      camera.position.copy(p).addScaledVector(dir, modern ? -6 : -9);
+      camera.position.z = modern ? 2.25 : 4.65;
       camera.lookAt(p.addScaledVector(dir, 6));
     } else {
       const station = Math.round(row[1] / 30) * 30;
@@ -275,7 +304,8 @@ export function createScene(
       camera.position.set(x + (x - u) * 0.91, y + (y - v) * 0.91, 8);
       camera.lookAt(p.addScaledVector(dir, 1.8));
     }
-    renderer.render(scene, camera);
+    if (fx) fx.draw(row[2], row[3], w, h, view !== "Overhead");
+    else renderer.render(scene, camera);
   }
   return {
     render,
@@ -283,9 +313,12 @@ export function createScene(
       scene.traverse((o) => {
         if (o instanceof T.Mesh) {
           o.geometry.dispose();
+          o.material.normalMap?.dispose();
           o.material.dispose();
+          if (o instanceof T.InstancedMesh) o.dispose();
         }
       });
+      fx?.dispose();
       renderer.dispose();
     },
   };

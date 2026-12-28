@@ -27,6 +27,8 @@
     "build:m8": "node node_modules/typescript/bin/tsc && node build.mjs --m8",
     "test:m8": "node --experimental-strip-types m8.test.mjs",
     "build:m9": "node node_modules/typescript/bin/tsc && node build.mjs --m9",
-    "test:m9": "node --experimental-strip-types m9.test.mjs"
+    "test:m9": "node --experimental-strip-types m9.test.mjs",
+    "build:m10": "node node_modules/typescript/bin/tsc && node build.mjs --m10",
+    "test:m10": "node --experimental-strip-types m10.test.mjs"
   }
 }

@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import itertools
 from pathlib import Path
 
 import numpy as np
@@ -38,7 +39,7 @@ def read(folder):
                 if (
                     not (
                         0 < t[0]
-                        and all(a < b for a, b in zip(t, t[1:], strict=False))
+                        and all(a < b for a, b in itertools.pairwise(t))
                         and t[-1] <= 60
                     )
                     or row["reason"]

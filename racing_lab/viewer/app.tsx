@@ -15,14 +15,16 @@ import { sample, poses, limit, type Attempt, type Data } from "./sync";
 import { createScene } from "./scene";
 const data: Data = JSON.parse(document.getElementById("data")!.textContent!);
 const m6 = data.selection;
-const m9 = data.version === 5;
+const m10 = data.version === 6;
+const m9 = m10 || data.version === 5;
 const m8 = data.version === 4 || m9;
 const origin = data.gates[0],
   span = data.gates.at(-1)! - origin;
 const ticks = Array.from({ length: 6 }, (_, i) => origin + (span * i) / 5);
-const firstTurn = m9 ? 2 : 1;
+const firstTurn = m10 ? 1 : m9 ? 2 : 1;
 function referenceCar(pair: Data["runs"][number], name: string) {
   if (name === "Live" || name === "PPO live") return pair.variants!.live;
+  if (name === "M8") return pair.variants!.m8;
   if (name === "Nominal") return pair.variants!.planner;
   return pair.base;
 }
@@ -203,9 +205,9 @@ function Plot({
             .map((r) => (
               <rect
                 key={r[0]}
-                x={X(r[0]) - 6.67}
+                x={X(r[0]) - 5000 / span}
                 y="130"
-                width="13.4"
+                width={10000 / span + 0.1}
                 height="4"
                 fill="#87caff"
               />
@@ -213,7 +215,9 @@ function Plot({
         </>
       )}
       {[a, ...(failed ? [] : [b])].map((d, i) => {
-        const brake = d.frames.find((r) => r[7] < -0.05);
+        const marks = (m10 ? [450, 1800] : [origin]).map((s) =>
+          d.frames.find((r) => r[1] >= s && r[7] < (m10 ? -0.16 : -0.05)),
+        );
         return (
           <g
             key={i}
@@ -223,7 +227,16 @@ function Plot({
             strokeDasharray={i ? "6 4" : ""}
           >
             <polyline points={curve(d)} />
-            {brake && <path d={"M" + X(brake[1]) + " 0v125"} strokeWidth="1" />}
+            {marks.map(
+              (brake, i) =>
+                brake && (
+                  <path
+                    key={i}
+                    d={"M" + X(brake[1]) + " 0v125"}
+                    strokeWidth="1"
+                  />
+                ),
+            )}
           </g>
         );
       })}
@@ -249,6 +262,9 @@ function Grip({
   go: (s: number) => void;
 }) {
   const reading = gripAt(b, y[0]);
+  const baseline = m10
+    ? data.runs.find((pair) => pair.variants?.m8 === a)?.variants?.m8
+    : undefined;
   const graph = useMemo(() => {
     const rows = b.grip!;
     const pts = (f: (g: number[]) => number) =>
@@ -269,6 +285,18 @@ function Grip({
             stroke="#424953"
           />
         ))}
+        {baseline && (
+          <polyline
+            stroke="#c2fa48"
+            strokeWidth="1.6"
+            fill="none"
+            points={baseline
+              .grip!.map(
+                (g, i) => X(baseline.frames[i][1]) + "," + (1.07 - g[1]) * 500,
+              )
+              .join(" ")}
+          />
+        )}
         {[0, 2, 1].map((i) => (
           <polyline
             key={i}
@@ -294,16 +322,26 @@ function Grip({
         )}
       </>
     );
-  }, [b]);
+  }, [b, baseline]);
   return (
     <section className="chart grip">
       <div className="flex wrap">
         <h2>
-          Surface grip <small>AT M8 · {y[1].toFixed(1)} M</small>
+          Surface grip{" "}
+          <small>
+            AT {m10 ? "M10" : "M8"} · {y[1].toFixed(1)} M
+          </small>
         </h2>
         <div className="tools">
           <code style={{ color: "#89ccff" }}>Actual {pct(reading[0])}</code>
-          <code style={{ color: "#ff785c" }}>Estimate {pct(reading[1])}</code>
+          {baseline && (
+            <code style={{ color: "#c2fa48" }}>
+              M8 estimate {pct(gripAt(a, sample(a.frames, y[1], 1)[0])[1])}
+            </code>
+          )}
+          <code style={{ color: "#ff785c" }}>
+            {m10 ? "M10 estimate" : "Estimate"} {pct(reading[1])}
+          </code>
           <code style={{ color: "#f6e8a2" }}>Applied {pct(reading[2])}</code>
           <code>
             {m9 ? "Reference" : "M7"} input {pct(gripAt(a, x[0])[2])}
@@ -351,16 +389,20 @@ const route = m9
   : "";
 function App() {
   const [index, select] = useState(0),
-    [reference, compare] = useState(m9 ? "Aware" : "Entry"),
+    [reference, compare] = useState(m10 ? "M8" : m9 ? "Aware" : "Entry"),
     [stage, checkpoint] = useState(
       m8 ? "Noisy" : m7 ? "M7" : m6 ? "Optimized" : "250k",
     ),
     [mode, sync] = useState("Time"),
-    [camera, view] = useState("Overhead"),
+    [camera, view] = useState(m10 ? "Chase" : "Overhead"),
     [visible, toggle] = useState(true),
     [rate, change] = useState("1×"),
     [play, start] = useState(false),
-    [t, seek] = useState(data.runs[0].base.gates[firstTurn]),
+    [t, seek] = useState(
+      (m10 ? referenceCar(data.runs[0], reference) : data.runs[0].base).gates[
+        firstTurn
+      ],
+    ),
     [driver, overlay] = useState("VER");
   const failed = index === -1,
     pair = data.runs[Math.max(0, index)],
@@ -380,9 +422,9 @@ function App() {
         : m6
           ? stage
           : "Optimized",
-    policyName = m8 ? "M8" : m7 ? stage : m6 ? "M6" : "PPO",
+    policyName = m10 ? "M10" : m8 ? "M8" : m7 ? stage : m6 ? "M6" : "PPO",
     candidate = m8
-      ? "M8 " + stage
+      ? policyName + " " + stage
       : m7
         ? stage
         : m6
@@ -441,9 +483,12 @@ function App() {
     () => b.frames.reduce((r, f) => (f[8] < r[8] ? f : r)),
     [b],
   );
-  const band = data.derived[driver]?.speed[Math.round((x[1] - origin) / 10)];
+  const band =
+    data.derived[driver]?.speed[Math.round(((m10 ? y : x)[1] - origin) / 10)];
   const delta = end(b) - end(a);
-  const brake = a.frames.find((r) => r[7] < -0.05);
+  const brake = (m10 && !distance ? b : a).frames.find(
+    (r) => r[7] < (m10 ? -0.16 : -0.05),
+  );
   return (
     <main>
       <header className="flex">
@@ -452,15 +497,21 @@ function App() {
         </div>
         <small>
           MONZA-INSPIRED SIMULATION　 /　{" "}
-          {m9 ? "M9" : m8 ? "M8" : m7 ? "M7" : m6 ? "M6" : "M5"}
+          {m10 ? "M10" : m9 ? "M9" : m8 ? "M8" : m7 ? "M7" : m6 ? "M6" : "M5"}
         </small>
       </header>
       <section className="flex heading">
         <div>
           <small className="accent">
-            ITALY　 /　 TURNS {m9 ? "03 — 05" : "01 — 02"}
+            ITALY　 /　 TURNS {m10 ? "01 — 05" : m9 ? "03 — 05" : "01 — 02"}
           </small>
-          <h1>{m9 ? "Curva Grande & Roggia" : "Variante del Rettifilo"}</h1>
+          <h1>
+            {m10
+              ? "Rettifilo to Roggia"
+              : m9
+                ? "Curva Grande & Roggia"
+                : "Variante del Rettifilo"}
+          </h1>
         </div>
         <div className="tools">
           <select
@@ -502,7 +553,11 @@ function App() {
                   <span>{m9 ? "Reference" : "M7"}</span>
                   <Toggle
                     items={
-                      m9 ? ["Nominal", "Aware", "PPO live"] : ["Entry", "Live"]
+                      m10
+                        ? ["M8", "Aware", "PPO live"]
+                        : m9
+                          ? ["Nominal", "Aware", "PPO live"]
+                          : ["Entry", "Live"]
                     }
                     value={reference}
                     set={(v) => {
@@ -517,7 +572,7 @@ function App() {
                       );
                     }}
                   />
-                  <span>M8</span>
+                  <span>{policyName}</span>
                 </>
               )}
               {m7 && <span>Ghost · seed {pair.seed}</span>}
@@ -585,7 +640,11 @@ function App() {
             />
             <div className="float flex">
               <Toggle
-                items={["Overhead", "Chase", "Trackside"]}
+                items={
+                  m10
+                    ? ["Overhead", "Chase", "Trackside", "Front"]
+                    : ["Overhead", "Chase", "Trackside"]
+                }
                 value={camera}
                 set={view}
               />
@@ -613,8 +672,10 @@ function App() {
             {m9 && (
               <svg
                 className="sectorMap"
-                aria-label="T3 to T5 sector position"
-                viewBox="1080 -70 800 1030"
+                aria-label={
+                  m10 ? "T1 to T5 sector position" : "T3 to T5 sector position"
+                }
+                viewBox={m10 ? "350 -90 1550 1100" : "1080 -70 800 1030"}
               >
                 <polyline
                   points={route}
@@ -636,28 +697,28 @@ function App() {
             <div className="hud">
               {failed
                 ? "DQN"
-                : m9
-                  ? x[1] < 1800
+                : m9 && (m10 ? y : x)[1] >= 1200
+                  ? (m10 ? y : x)[1] < 1800
                     ? "Curva Grande"
-                    : x[1] < 2110
+                    : (m10 ? y : x)[1] < 2110
                       ? "Roggia approach"
-                      : x[1] < 2170
+                      : (m10 ? y : x)[1] < 2170
                         ? "T4 · Left"
-                        : x[1] < 2220
+                        : (m10 ? y : x)[1] < 2220
                           ? "T5 · Right"
                           : "Exit"
-                  : x[1] < 900
+                  : (m10 ? y : x)[1] < 900
                     ? "Approach"
-                    : x[1] < 952
+                    : (m10 ? y : x)[1] < 952
                       ? "Turn 01"
-                      : x[1] < 995
+                      : (m10 ? y : x)[1] < 995
                         ? "Turn 02"
                         : "Exit"}
-              　 /　{x[1].toFixed(1)} m
+              　 /　{(m10 ? y : x)[1].toFixed(1)} m
             </div>
             {m8 && (
               <div className="hud sensor">
-                M8 · {pct(gripAt(b, y[0])[1])} ±{" "}
+                {policyName} · {pct(gripAt(b, y[0])[1])} ±{" "}
                 {(gripAt(b, y[0])[3] * 100).toFixed(1)} pp ·{" "}
                 {gripAt(b, y[0])[4]
                   ? gripAt(b, y[0])[5]
@@ -722,7 +783,17 @@ function App() {
             </div>
             <div className="jumps">
               {m9 && (
-                <button onClick={() => jump(sample(a.frames, 1424, 1)[0])}>
+                <button
+                  onClick={() =>
+                    jump(
+                      sample(
+                        m10 && !distance ? b.frames : a.frames,
+                        1424,
+                        1,
+                      )[0],
+                    )
+                  }
+                >
                   T3 · Bend
                 </button>
               )}
@@ -732,12 +803,21 @@ function App() {
                 </button>
               )}
               {!failed &&
-                (m9 ? [1, 2, 3] : [1, 2])
+                (m10 ? [1, 2, 3, 4, 5, 6] : m9 ? [1, 2, 3] : [1, 2])
                   .filter((i) => i < b.gates.length && i < a.gates.length)
                   .map((i) => (
-                    <button key={i} onClick={() => jump(a.gates[i])}>
-                      {m9 && i === 1 ? "T3 exit" : "T" + (m9 ? i + 2 : i)} ·{" "}
-                      {ms(b.gates[i] - a.gates[i])}
+                    <button
+                      key={i}
+                      onClick={() =>
+                        jump(m10 && !distance ? b.gates[i] : a.gates[i])
+                      }
+                    >
+                      {m10
+                        ? ["", "T1", "T2", "1200 m", "T3 exit", "T4", "T5"][i]
+                        : m9 && i === 1
+                          ? "T3 exit"
+                          : "T" + (m9 ? i + 2 : i)}{" "}
+                      · {ms(b.gates[i] - a.gates[i])}
                     </button>
                   ))}
               {!failed && !a.failure && !b.failure && (
@@ -827,6 +907,12 @@ function App() {
             <span>
               {band && (
                 <>
+                  {m10 &&
+                    "M10 Δ " +
+                      (sample(b.frames, band[0], 1)[5] * 3.6 - band[2]).toFixed(
+                        1,
+                      ) +
+                      " km/h · "}
                   2025 Race · {band[0]} m · {band[2].toFixed(1)} km/h (IQR{" "}
                   {band[1].toFixed(1)}–{band[3].toFixed(1)})
                 </>
@@ -854,7 +940,7 @@ function App() {
               const rect = e.currentTarget.getBoundingClientRect();
               jump(
                 sample(
-                  a.frames,
+                  m10 && !distance ? b.frames : a.frames,
                   origin + (span * (e.clientX - rect.left)) / rect.width,
                   1,
                 )[0],
@@ -888,7 +974,10 @@ function App() {
               matched laps.{" "}
             </span>
           )}
-          {m9 &&
+          {m10 &&
+            "Follow the coral M10 car. The lime reference ghost hides during overlap. M8 uses the original noisy filter continuously. Aware uses exact grip without PPO. PPO live uses exact grip with M7. M10 filters synthetic sensors. "}
+          {!m10 &&
+            m9 &&
             "Nominal uses fixed grip. Aware uses live grip without PPO. PPO live adds the frozen M7 policy. M8 estimates grip. "}
           {m8 &&
             !m9 &&
