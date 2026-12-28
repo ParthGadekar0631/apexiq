@@ -111,7 +111,9 @@ function car(scene: T.Scene, tint: number, ghost: boolean, start: number) {
 }
 function landscape(scene: T.Scene, road: number[][]) {
   const surface = new T.Mesh(
-    new T.PlaneGeometry(2500, 2500),
+    road.at(-1)![0] > 6000
+      ? new T.PlaneGeometry(7000, 7000)
+      : new T.PlaneGeometry(2500, 2500),
     new T.MeshLambertMaterial({ color: 0x547449 }),
   );
   const middle = road[Math.floor(road.length / 2)];
@@ -166,6 +168,8 @@ function landscape(scene: T.Scene, road: number[][]) {
         (r[0] >= 870 && r[0] <= 1040) ||
         (r[0] > 2090 && r[0] < 2260) ||
         (r[0] > 2510 && r[0] < 2660) ||
+        (r[0] > 3880 && r[0] < 4210) ||
+        (r[0] > 5050 && r[0] < 5410) ||
         (r[0] > 2810 && r[0] < 2940);
       strip(
         0,

@@ -37,7 +37,7 @@ export function circuit(scene: T.Scene, road: number[][]) {
   const solid = new T.InstancedMesh(
     new T.BoxGeometry(),
     new T.MeshStandardMaterial({ roughness: 0.78 }),
-    12000,
+    road.at(-1)![0] > 6000 ? 30000 : 12000,
   );
   const crowd = new T.InstancedMesh(
     new T.IcosahedronGeometry(0.5, 0),
@@ -47,7 +47,7 @@ export function circuit(scene: T.Scene, road: number[][]) {
   const crowns = new T.InstancedMesh(
     new T.IcosahedronGeometry(1, 1),
     new T.MeshLambertMaterial(),
-    13500,
+    road.at(-1)![0] > 6000 ? 36000 : 13500,
   );
   for (const m of [solid, crowd, crowns]) {
     m.count = 0;
@@ -144,7 +144,7 @@ export function circuit(scene: T.Scene, road: number[][]) {
   for (const side of [-1, 1]) {
     const pos: number[] = [],
       uv: number[] = [];
-    for (let s = 432; s <= road.at(-1)![0] - 4; s += 4) {
+    for (let s = Math.max(432, road[0][0]); s <= road.at(-1)![0] - 4; s += 4) {
       const { beam, xy, angle } = station(s, side);
       beam(0, 6.53, 2.1, 0.094, 0.094, 2.8, 0x515a61);
       const a = xy(0, 6.53),
@@ -202,9 +202,11 @@ export function circuit(scene: T.Scene, road: number[][]) {
     g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
     scene.add(new T.Mesh(g, fence));
   }
-  for (const apex of road.at(-1)![0] > 3000
-    ? [930, 2147.5, 2602, 2872]
-    : [930, 2147.5]) {
+  for (const apex of road.at(-1)![0] > 6000
+    ? [930, 2147.5, 2602, 2872, 3951.5, 5136]
+    : road.at(-1)![0] > 3000
+      ? [930, 2147.5, 2602, 2872]
+      : [930, 2147.5]) {
     for (const d of [200, 150, 100, 50]) {
       const { beam, sign } = station(apex - d, apex === 2147.5 ? -1 : 1);
       beam(0, 4.9, 1.23, 0.1, 0.1, 2.5, 0x555759);
