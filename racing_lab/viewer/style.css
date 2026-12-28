@@ -381,3 +381,24 @@ footer {
     margin: 12px 0;
   }
 }
+
+.hud.sensor {
+  left: auto;
+  right: 15px;
+  color: #ffb49d;
+}
+.sensor + .alert {
+  bottom: 60px;
+}
+.grip .plot svg,
+.grip .axis {
+  height: 100px;
+}
+@media (max-width: 710px) {
+  .hud.sensor {
+    bottom: 58px;
+  }
+  .sensor + .alert {
+    bottom: 104px;
+  }
+}

@@ -15,6 +15,7 @@ import { sample, poses, limit, type Attempt, type Data } from "./sync";
 import { createScene } from "./scene";
 const data: Data = JSON.parse(document.getElementById("data")!.textContent!);
 const m6 = data.selection;
+const m8 = data.version === 4;
 const m7 = data.version === 3;
 const end = (a: Attempt) => a.frames.at(-1)![0];
 const ms = (t: number) => (t > 0 ? "+" : "") + Math.round(t * 1000) + " ms";
@@ -216,9 +217,123 @@ function Plot({
     </>
   );
 }
+function gripAt(b: Attempt, t: number) {
+  const rows = b.grip!;
+  return rows[Math.min(rows.length - 1, Math.floor(t * 100 + 1e-6))];
+}
+const pct = (v: number) => (v * 100).toFixed(1) + "%";
+function Grip({
+  a,
+  b,
+  x,
+  y,
+  go,
+}: {
+  a: Attempt;
+  b: Attempt;
+  x: number[];
+  y: number[];
+  go: (s: number) => void;
+}) {
+  const reading = gripAt(b, y[0]);
+  const graph = useMemo(() => {
+    const rows = b.grip!;
+    const pts = (f: (g: number[]) => number) =>
+      rows.map((g, i) => X(b.frames[i][1]) + "," + (1.07 - f(g)) * 500);
+    const bounds = (sign: number) =>
+      pts((g) => Math.min(1.06, Math.max(0.9, g[1] + sign * g[3])));
+    return (
+      <>
+        <polygon
+          points={[...bounds(1), ...bounds(-1).reverse()].join(" ")}
+          fill="#ff8065"
+          opacity=".15"
+        />
+        {[0.9, 0.98, 1.06].map((n) => (
+          <path
+            key={n}
+            d={"M0 " + (1.07 - n) * 500 + "h1000"}
+            stroke="#424953"
+          />
+        ))}
+        {[0, 2, 1].map((i) => (
+          <polyline
+            key={i}
+            fill="none"
+            strokeWidth="2"
+            stroke={["#89ccff", "#ff785c", "#f6e8a2"][i]}
+            strokeDasharray={["", "7 3", "2 3"][i]}
+            points={pts((g) => g[i]).join(" ")}
+          />
+        ))}
+        {rows.map(
+          (g, i) =>
+            !g[4] && (
+              <rect
+                key={i}
+                x={X(b.frames[i][1])}
+                y="89"
+                width="1"
+                height="4"
+                fill="#ff7056"
+              />
+            ),
+        )}
+      </>
+    );
+  }, [b]);
+  return (
+    <section className="chart grip">
+      <div className="flex wrap">
+        <h2>
+          Surface grip <small>AT M8 · {y[1].toFixed(1)} M</small>
+        </h2>
+        <div className="tools">
+          <code style={{ color: "#89ccff" }}>Actual {pct(reading[0])}</code>
+          <code style={{ color: "#ff785c" }}>Estimate {pct(reading[1])}</code>
+          <code style={{ color: "#f6e8a2" }}>Applied {pct(reading[2])}</code>
+          <code>M7 input {pct(gripAt(a, x[0])[2])}</code>
+        </div>
+      </div>
+      <div className="plot">
+        <div className="axis">
+          {[106, 98, 90].map((n, i) => (
+            <span key={n} style={{ top: 5 + i * 40 + "%" }}>
+              {n}%
+            </span>
+          ))}
+        </div>
+        <svg
+          viewBox="0 0 1000 100"
+          preserveAspectRatio="none"
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            go(450 + (750 * (e.clientX - r.left)) / r.width);
+          }}
+        >
+          {graph}
+          <path d={"M" + X(y[1]) + " 0v94"} stroke="white" />
+        </svg>
+        <div className="flex">
+          {[450, 600, 750, 900, 1050, 1200].map((s) => (
+            <span key={s}>{s} m</span>
+          ))}
+        </div>
+      </div>
+      <p>
+        Shading shows the filter’s uncertainty estimate. Red ticks mark missing
+        packets. The dotted line shows the conservative grip used for control.
+        Click the chart to seek.
+      </p>
+    </section>
+  );
+}
 function App() {
   const [index, select] = useState(0),
-    [stage, checkpoint] = useState(m7 ? "M7" : m6 ? "Optimized" : "250k"),
+    [reference, compare] = useState("Entry"),
+    [stage, checkpoint] = useState(
+      m8 ? "Noisy" : m7 ? "M7" : m6 ? "Optimized" : "250k",
+    ),
     [mode, sync] = useState("Time"),
     [camera, view] = useState("Overhead"),
     [visible, toggle] = useState(true),
@@ -230,22 +345,28 @@ function App() {
     pair = data.runs[Math.max(0, index)],
     a = failed
       ? data.failure!
-      : !m6 || stage === "Optimized"
-        ? pair.base
-        : stage === "Old 25k"
-          ? pair.early
-          : pair.late,
-    primary = m6 ? stage : "Optimized",
-    policyName = m7 ? stage : m6 ? "M6" : "PPO",
-    candidate = m7
-      ? stage
-      : m6
-        ? "M6 · " + pair.steps! / 1000 + "k"
-        : "PPO · " + stage,
+      : m8 && reference === "Live"
+        ? pair.variants!.live
+        : !m6 || stage === "Optimized"
+          ? pair.base
+          : stage === "Old 25k"
+            ? pair.early
+            : pair.late,
+    primary = m8 ? "M7 " + reference : m6 ? stage : "Optimized",
+    policyName = m8 ? "M8" : m7 ? stage : m6 ? "M6" : "PPO",
+    candidate = m8
+      ? "M8 " + stage
+      : m7
+        ? stage
+        : m6
+          ? "M6 · " + pair.steps! / 1000 + "k"
+          : "PPO · " + stage,
     b = failed
       ? a
-      : (pair.selected ??
-        (stage === "250k" || stage === "M7" ? pair.late : pair.early));
+      : m8
+        ? pair.variants![stage.toLowerCase()]
+        : (pair.selected ??
+          (stage === "250k" || stage === "M7" ? pair.late : pair.early));
   const distance = mode === "Distance",
     max = limit(a, b, distance);
   const [x, y] = poses(a, b, Math.min(t, max), distance);
@@ -303,7 +424,8 @@ function App() {
           <em>///</em> ApexIQ <span>RACING LAB</span>
         </div>
         <small>
-          MONZA-INSPIRED SIMULATION　 /　 {m7 ? "M7" : m6 ? "M6" : "M5"}
+          MONZA-INSPIRED SIMULATION　 /　{" "}
+          {m8 ? "M8" : m7 ? "M7" : m6 ? "M6" : "M5"}
         </small>
       </header>
       <section className="flex heading">
@@ -323,39 +445,76 @@ function App() {
               seek(
                 i < 0
                   ? 0
-                  : (stage === "Old 25k"
-                      ? r.early
-                      : stage === "Old 250k"
-                        ? r.late
-                        : r.base
+                  : (m8 && reference === "Live"
+                      ? r.variants!.live
+                      : stage === "Old 25k"
+                        ? r.early
+                        : stage === "Old 250k"
+                          ? r.late
+                          : r.base
                     ).gates[1],
               );
             }}
           >
             {data.runs.map((r, i) => (
               <option key={i} value={i}>
-                {r.source} Case {r.case} · {(r.grip_scale * 100).toFixed(2)}%
-                grip
+                {r.source} Case {r.case} · {pct(r.grip_scale)}
+                {m8 && r.target !== r.grip_scale
+                  ? " → " + pct(r.target!)
+                  : " grip"}
               </option>
             ))}
             {data.failure && <option value="-1">M3 · DQN failure</option>}
           </select>
           {!failed && (
             <>
+              {m8 && (
+                <>
+                  <span>M7</span>
+                  <Toggle
+                    items={["Entry", "Live"]}
+                    value={reference}
+                    set={(v) => {
+                      const next =
+                        v === "Live" ? pair.variants!.live : pair.base;
+                      start(false);
+                      compare(v);
+                      seek(
+                        Math.min(
+                          distance ? sample(next.frames, x[1], 1)[0] : t,
+                          limit(next, b, distance),
+                        ),
+                      );
+                    }}
+                  />
+                  <span>M8</span>
+                </>
+              )}
               {m7 && <span>Ghost · seed {pair.seed}</span>}
               {m6 && <span>M6 · seed {pair.seed} vs</span>}
               <Toggle
                 items={
-                  m7
-                    ? ["M6", "M7"]
-                    : m6
-                      ? ["Optimized", "Old 25k", "Old 250k"]
-                      : ["25k", "250k"]
+                  m8
+                    ? ["Clean", "Noisy", "Stress"]
+                    : m7
+                      ? ["M6", "M7"]
+                      : m6
+                        ? ["Optimized", "Old 25k", "Old 250k"]
+                        : ["25k", "250k"]
                 }
                 value={stage}
                 set={(s) => {
                   checkpoint(s);
                   start(false);
+                  if (m8) {
+                    seek(
+                      Math.min(
+                        t,
+                        limit(a, pair.variants![s.toLowerCase()], distance),
+                      ),
+                    );
+                    return;
+                  }
                   const next =
                     s === "Old 25k"
                       ? pair.early
@@ -433,10 +592,21 @@ function App() {
                       : "Exit"}
               　 /　{x[1].toFixed(1)} m
             </div>
+            {m8 && (
+              <div className="hud sensor">
+                M8 · {pct(gripAt(b, y[0])[1])} ±{" "}
+                {(gripAt(b, y[0])[3] * 100).toFixed(1)} pp ·{" "}
+                {gripAt(b, y[0])[4]
+                  ? gripAt(b, y[0])[5]
+                    ? "Update"
+                    : "Coast"
+                  : "Dropout"}
+              </div>
+            )}
             {Math.min(x[8], y[8]) < 0.25 && (
               <div className="alert">
                 <TriangleAlert />{" "}
-                {(failed || b.failure) && t >= max
+                {(failed || a.failure || b.failure) && t >= max
                   ? "Boundary violation"
                   : "Low clearance"}
               </div>
@@ -495,13 +665,13 @@ function App() {
               )}
               {!failed &&
                 [1, 2]
-                  .filter((i) => i < b.gates.length)
+                  .filter((i) => i < b.gates.length && i < a.gates.length)
                   .map((i) => (
                     <button key={i} onClick={() => jump(a.gates[i])}>
                       T{i} · {ms(b.gates[i] - a.gates[i])}
                     </button>
                   ))}
-              {!failed && !b.failure && (
+              {!failed && !a.failure && !b.failure && (
                 <button
                   onClick={() =>
                     jump(distance ? sample(a.frames, tight[1], 1)[0] : tight[0])
@@ -512,7 +682,7 @@ function App() {
               )}
               <button onClick={() => jump(max)}>
                 <Flag />
-                {failed || b.failure ? "Failure" : "Finish"}
+                {failed || a.failure || b.failure ? "Failure" : "Finish"}
               </button>
             </div>
           </div>
@@ -530,12 +700,13 @@ function App() {
           ) : (
             <>
               <div className="result">
-                {b.failure ? (
+                {a.failure || b.failure ? (
                   <>
-                    <small>NO FINISH · {candidate}</small>
-                    <p className="warn">{b.failure}</p>
+                    <small>NO FINISH · {a.failure ? primary : candidate}</small>
+                    <p className="warn">{a.failure || b.failure}</p>
                     <code>
-                      {primary} · {end(a).toFixed(3)} s
+                      {a.failure ? candidate : primary} ·{" "}
+                      {end(a.failure ? b : a).toFixed(3)} s
                     </code>
                   </>
                 ) : (
@@ -565,6 +736,19 @@ function App() {
           )}
         </aside>
       </div>
+      {m8 && (
+        <Grip
+          a={a}
+          b={b}
+          x={x}
+          y={y}
+          go={(s) =>
+            jump(
+              distance ? sample(a.frames, s, 1)[0] : sample(b.frames, s, 1)[0],
+            )
+          }
+        />
+      )}
       <section className="chart">
         <div className="flex wrap">
           <h2>
@@ -633,6 +817,8 @@ function App() {
               matched laps.{" "}
             </span>
           )}
+          {m8 &&
+            "M7 Entry holds initial grip. Live gets perfect updates. M8 uses synthetic sensors. "}
           {m7 && "M7 uses known simulated grip. M6 assumes nominal grip. "}
           Distance alignment is approximate. Vertical colored marks show
           simulated brake onset. All paths are simulated.

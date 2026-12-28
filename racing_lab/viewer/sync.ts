@@ -1,6 +1,14 @@
-export type Attempt = { failure?: string; frames: number[][]; gates: number[] };
+export type Attempt = {
+  grip?: number[][];
+  failure?: string;
+  frames: number[][];
+  gates: number[];
+};
 export type Pair = {
   case: number;
+  variants?: Record<string, Attempt>;
+  target?: number;
+  onset?: number;
   grip_scale: number;
   speed_delta_mps: number;
   lateral_m: number;
@@ -49,5 +57,5 @@ export function limit(a: Attempt, b: Attempt, distance: boolean) {
   const last = b.frames.at(-1)!;
   if (b.failure) return distance ? sample(a.frames, last[1], 1)[0] : last[0];
   const end = a.frames.at(-1)![0];
-  return distance ? end : Math.max(end, last[0]);
+  return distance || a.failure ? end : Math.max(end, last[0]);
 }
