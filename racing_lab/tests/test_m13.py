@@ -39,3 +39,35 @@ def test_multi_lap_continuity():
         assert frames[i + 1, 8] == (frames[i, 8] if lap else 82.0)
     assert rows[2, 2] > rows[1, 2] > 0
     assert np.array_equal(rows[:, 4], [1, 0, 0])
+
+
+def test_matched_evidence():
+    import csv
+
+    from racing_lab.m13_score import OUT, PLANS
+
+    with (OUT / "results.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 60
+    for seed in [21, 42, 63, 84, 105]:
+        for road in (25, 35, 45):
+            group = {
+                r["plan"]: r for r in rows if int(r["seed"]) == seed and float(r["road_c"]) == road
+            }
+            assert set(group) == set(PLANS)
+            for name, r in group.items():
+                assert float(r["fuel_left_kg"]) > 0
+                saved = float(group["Stay out"]["total_s"]) - float(r["total_s"])
+                assert float(r["saved_s"]) == pytest.approx(saved, abs=0.000002)
+                if name != "Stay out":
+                    assert float(r["break_even_loss_s"]) == pytest.approx(
+                        saved + LOSS, abs=0.000002
+                    )
+    with (OUT / "laps.csv").open() as f:
+        laps = list(csv.DictReader(f))
+    for name in PLANS:
+        stint = [r for r in laps if r["plan"] == name]
+        assert len(stint) == 20
+        assert sum(
+            float(r["driving_s"]) + float(r["loss_after_s"]) for r in stint
+        ) == pytest.approx(float(stint[-1]["cross_s"]), abs=0.00002)
