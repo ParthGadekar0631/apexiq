@@ -402,3 +402,21 @@ footer {
     bottom: 104px;
   }
 }
+.sectorMap {
+  position: absolute;
+  right: 15px;
+  top: 70px;
+  width: 94px;
+  height: 126px;
+  background: #10161cd9;
+  border-radius: 9px;
+  padding: 6px;
+  pointer-events: none;
+}
+@media (max-width: 710px) {
+  .sectorMap {
+    width: 56px;
+    height: 78px;
+    top: 96px;
+  }
+}

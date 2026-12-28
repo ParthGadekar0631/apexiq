@@ -1,7 +1,7 @@
 import * as T from "three";
 import { type Attempt, sample } from "./sync";
 const V = T.Vector3;
-function car(scene: T.Scene, tint: number, ghost: boolean) {
+function car(scene: T.Scene, tint: number, ghost: boolean, start: number) {
   const body = new T.Group();
   scene.add(body);
   function part(
@@ -100,7 +100,7 @@ function car(scene: T.Scene, tint: number, ghost: boolean) {
     wheels.forEach((wheel, i) => {
       wheel.rotation.order = "ZYX";
       wheel.rotation.z = i % 2 ? row[6] : 0;
-      wheel.rotation.y = (row[1] - 450) / 0.36;
+      wheel.rotation.y = (row[1] - start) / 0.36;
     });
   };
 }
@@ -109,7 +109,8 @@ function landscape(scene: T.Scene, road: number[][]) {
     new T.PlaneGeometry(2500, 2500),
     new T.MeshLambertMaterial({ color: 0x547449 }),
   );
-  surface.position.set(800, 0, -0.15);
+  const middle = road[Math.floor(road.length / 2)];
+  surface.position.set(middle[1], middle[2], -0.15);
   scene.add(surface);
   // Batch the road, kerbs, paint and guardrails into a single mesh.
   const vertices: number[] = [],
@@ -241,8 +242,8 @@ export function createScene(
   light.position.set(-30, 40, 60);
   scene.add(light);
   landscape(scene, road);
-  const a = car(scene, failed ? 0xff6451 : 0xc2fa48, false),
-    b = car(scene, 0xff674f, true);
+  const a = car(scene, failed ? 0xff6451 : 0xc2fa48, false, base.frames[0][1]),
+    b = car(scene, 0xff674f, true, other.frames[0][1]);
   line(scene, base.frames, failed ? 0xff6451 : 0xc2fa48, false);
   const overlay = line(scene, other.frames, 0xff654d, true);
   function render(row: number[], ghost: number[], view: string, show: boolean) {

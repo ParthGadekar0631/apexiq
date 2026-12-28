@@ -15,10 +15,23 @@ import { sample, poses, limit, type Attempt, type Data } from "./sync";
 import { createScene } from "./scene";
 const data: Data = JSON.parse(document.getElementById("data")!.textContent!);
 const m6 = data.selection;
-const m8 = data.version === 4;
+const m9 = data.version === 5;
+const m8 = data.version === 4 || m9;
+const origin = data.gates[0],
+  span = data.gates.at(-1)! - origin;
+const ticks = Array.from({ length: 6 }, (_, i) => origin + (span * i) / 5);
+const firstTurn = m9 ? 2 : 1;
+function referenceCar(pair: Data["runs"][number], name: string) {
+  if (name === "Live" || name === "PPO live") return pair.variants!.live;
+  if (name === "Nominal") return pair.variants!.planner;
+  return pair.base;
+}
 const m7 = data.version === 3;
 const end = (a: Attempt) => a.frames.at(-1)![0];
-const ms = (t: number) => (t > 0 ? "+" : "") + Math.round(t * 1000) + " ms";
+const ms = (t: number) =>
+  (t > 0 ? "+" : "") +
+  (m9 && Math.abs(t) < 0.001 ? (t * 1000).toFixed(2) : Math.round(t * 1000)) +
+  " ms";
 function Toggle({
   items,
   value,
@@ -147,7 +160,7 @@ function Metrics({
     </div>
   );
 }
-const X = (s: number) => ((s - 450) * 1000) / 750,
+const X = (s: number) => ((s - origin) * 1000) / span,
   Y = (v: number) => 125 - v / 3;
 function Plot({
   a,
@@ -292,7 +305,9 @@ function Grip({
           <code style={{ color: "#89ccff" }}>Actual {pct(reading[0])}</code>
           <code style={{ color: "#ff785c" }}>Estimate {pct(reading[1])}</code>
           <code style={{ color: "#f6e8a2" }}>Applied {pct(reading[2])}</code>
-          <code>M7 input {pct(gripAt(a, x[0])[2])}</code>
+          <code>
+            {m9 ? "Reference" : "M7"} input {pct(gripAt(a, x[0])[2])}
+          </code>
         </div>
       </div>
       <div className="plot">
@@ -308,14 +323,14 @@ function Grip({
           preserveAspectRatio="none"
           onClick={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
-            go(450 + (750 * (e.clientX - r.left)) / r.width);
+            go(origin + (span * (e.clientX - r.left)) / r.width);
           }}
         >
           {graph}
           <path d={"M" + X(y[1]) + " 0v94"} stroke="white" />
         </svg>
         <div className="flex">
-          {[450, 600, 750, 900, 1050, 1200].map((s) => (
+          {ticks.map((s) => (
             <span key={s}>{s} m</span>
           ))}
         </div>
@@ -328,9 +343,15 @@ function Grip({
     </section>
   );
 }
+const route = m9
+  ? data.road
+      .filter((r, i) => i % 5 === 0 && r[0] >= origin && r[0] <= origin + span)
+      .map((r) => [(r[1] + r[3]) / 2, -(r[2] + r[4]) / 2].join(","))
+      .join(" ")
+  : "";
 function App() {
   const [index, select] = useState(0),
-    [reference, compare] = useState("Entry"),
+    [reference, compare] = useState(m9 ? "Aware" : "Entry"),
     [stage, checkpoint] = useState(
       m8 ? "Noisy" : m7 ? "M7" : m6 ? "Optimized" : "250k",
     ),
@@ -339,20 +360,26 @@ function App() {
     [visible, toggle] = useState(true),
     [rate, change] = useState("1×"),
     [play, start] = useState(false),
-    [t, seek] = useState(data.runs[0].base.gates[1]),
+    [t, seek] = useState(data.runs[0].base.gates[firstTurn]),
     [driver, overlay] = useState("VER");
   const failed = index === -1,
     pair = data.runs[Math.max(0, index)],
     a = failed
       ? data.failure!
-      : m8 && reference === "Live"
-        ? pair.variants!.live
+      : m8
+        ? referenceCar(pair, reference)
         : !m6 || stage === "Optimized"
           ? pair.base
           : stage === "Old 25k"
             ? pair.early
             : pair.late,
-    primary = m8 ? "M7 " + reference : m6 ? stage : "Optimized",
+    primary = m9
+      ? reference
+      : m8
+        ? "M7 " + reference
+        : m6
+          ? stage
+          : "Optimized",
     policyName = m8 ? "M8" : m7 ? stage : m6 ? "M6" : "PPO",
     candidate = m8
       ? "M8 " + stage
@@ -414,7 +441,7 @@ function App() {
     () => b.frames.reduce((r, f) => (f[8] < r[8] ? f : r)),
     [b],
   );
-  const band = data.derived[driver]?.speed[Math.round((x[1] - 450) / 10)];
+  const band = data.derived[driver]?.speed[Math.round((x[1] - origin) / 10)];
   const delta = end(b) - end(a);
   const brake = a.frames.find((r) => r[7] < -0.05);
   return (
@@ -425,13 +452,15 @@ function App() {
         </div>
         <small>
           MONZA-INSPIRED SIMULATION　 /　{" "}
-          {m8 ? "M8" : m7 ? "M7" : m6 ? "M6" : "M5"}
+          {m9 ? "M9" : m8 ? "M8" : m7 ? "M7" : m6 ? "M6" : "M5"}
         </small>
       </header>
       <section className="flex heading">
         <div>
-          <small className="accent">ITALY　 /　 TURNS 01 — 02</small>
-          <h1>Variante del Rettifilo</h1>
+          <small className="accent">
+            ITALY　 /　 TURNS {m9 ? "03 — 05" : "01 — 02"}
+          </small>
+          <h1>{m9 ? "Curva Grande & Roggia" : "Variante del Rettifilo"}</h1>
         </div>
         <div className="tools">
           <select
@@ -445,14 +474,14 @@ function App() {
               seek(
                 i < 0
                   ? 0
-                  : (m8 && reference === "Live"
-                      ? r.variants!.live
+                  : (m8
+                      ? referenceCar(r, reference)
                       : stage === "Old 25k"
                         ? r.early
                         : stage === "Old 250k"
                           ? r.late
                           : r.base
-                    ).gates[1],
+                    ).gates[firstTurn],
               );
             }}
           >
@@ -470,13 +499,14 @@ function App() {
             <>
               {m8 && (
                 <>
-                  <span>M7</span>
+                  <span>{m9 ? "Reference" : "M7"}</span>
                   <Toggle
-                    items={["Entry", "Live"]}
+                    items={
+                      m9 ? ["Nominal", "Aware", "PPO live"] : ["Entry", "Live"]
+                    }
                     value={reference}
                     set={(v) => {
-                      const next =
-                        v === "Live" ? pair.variants!.live : pair.base;
+                      const next = referenceCar(pair, v);
                       start(false);
                       compare(v);
                       seek(
@@ -580,16 +610,49 @@ function App() {
                 </button>
               </div>
             </div>
+            {m9 && (
+              <svg
+                className="sectorMap"
+                aria-label="T3 to T5 sector position"
+                viewBox="1080 -70 800 1030"
+              >
+                <polyline
+                  points={route}
+                  stroke="#d6e1ea"
+                  strokeWidth="29"
+                  fill="none"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx={x[2]}
+                  cy={-x[3]}
+                  r="44"
+                  stroke="#151821"
+                  strokeWidth="14"
+                  fill="#c2fa48"
+                />
+              </svg>
+            )}
             <div className="hud">
               {failed
                 ? "DQN"
-                : x[1] < 900
-                  ? "Approach"
-                  : x[1] < 952
-                    ? "Turn 01"
-                    : x[1] < 995
-                      ? "Turn 02"
-                      : "Exit"}
+                : m9
+                  ? x[1] < 1800
+                    ? "Curva Grande"
+                    : x[1] < 2110
+                      ? "Roggia approach"
+                      : x[1] < 2170
+                        ? "T4 · Left"
+                        : x[1] < 2220
+                          ? "T5 · Right"
+                          : "Exit"
+                  : x[1] < 900
+                    ? "Approach"
+                    : x[1] < 952
+                      ? "Turn 01"
+                      : x[1] < 995
+                        ? "Turn 02"
+                        : "Exit"}
               　 /　{x[1].toFixed(1)} m
             </div>
             {m8 && (
@@ -616,7 +679,7 @@ function App() {
             <input
               aria-label="Replay position"
               type="range"
-              min={distance ? 450 : 0}
+              min={distance ? origin : 0}
               max={distance ? (b.failure ? b : a).frames.at(-1)![1] : max}
               value={distance ? x[1] : t}
               step="any"
@@ -658,17 +721,23 @@ function App() {
               />
             </div>
             <div className="jumps">
+              {m9 && (
+                <button onClick={() => jump(sample(a.frames, 1424, 1)[0])}>
+                  T3 · Bend
+                </button>
+              )}
               {brake && (
                 <button onClick={() => jump(brake[0])}>
                   Brake · {Math.round(brake[1])} m
                 </button>
               )}
               {!failed &&
-                [1, 2]
+                (m9 ? [1, 2, 3] : [1, 2])
                   .filter((i) => i < b.gates.length && i < a.gates.length)
                   .map((i) => (
                     <button key={i} onClick={() => jump(a.gates[i])}>
-                      T{i} · {ms(b.gates[i] - a.gates[i])}
+                      {m9 && i === 1 ? "T3 exit" : "T" + (m9 ? i + 2 : i)} ·{" "}
+                      {ms(b.gates[i] - a.gates[i])}
                     </button>
                   ))}
               {!failed && !a.failure && !b.failure && (
@@ -786,7 +855,7 @@ function App() {
               jump(
                 sample(
                   a.frames,
-                  450 + (750 * (e.clientX - rect.left)) / rect.width,
+                  origin + (span * (e.clientX - rect.left)) / rect.width,
                   1,
                 )[0],
               );
@@ -805,7 +874,7 @@ function App() {
             ))}
           </svg>
           <div className="flex">
-            {[450, 600, 750, 900, 1050, 1200].map((s) => (
+            {ticks.map((s) => (
               <span key={s}>{s} m</span>
             ))}
           </div>
@@ -813,11 +882,16 @@ function App() {
         <p>
           {driver !== "Off" && (
             <span>
+              {m9 &&
+                "Lap distance is speed-integrated and may shift the braking zone. "}
               Blue shows OpenF1 speed and braking (bottom strip) across 11
               matched laps.{" "}
             </span>
           )}
+          {m9 &&
+            "Nominal uses fixed grip. Aware uses live grip without PPO. PPO live adds the frozen M7 policy. M8 estimates grip. "}
           {m8 &&
+            !m9 &&
             "M7 Entry holds initial grip. Live gets perfect updates. M8 uses synthetic sensors. "}
           {m7 && "M7 uses known simulated grip. M6 assumes nominal grip. "}
           Distance alignment is approximate. Vertical colored marks show
