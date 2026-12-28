@@ -198,3 +198,27 @@ Pop-Location
 ```
 
 Open racing_lab/viewer/dist/m8.html offline. Keep the generated HTML, replay JSON, geometry and weights local. Unset M6_RUN and M7_RUN to skip the optional local parity test on a source-only checkout.
+
+## M9 · Curva Grande and Roggia
+
+[Results and limitations](../docs/racing-lab/m9/README.md). Use the Lab environment and local M2 geometry. The archived folder already has scores, bands and reports. For a fresh run, uncomment scoring first, set $nine to the resulting folder, then generate its bands and reports once.
+
+```powershell
+$py = "racing_lab/.venv/Scripts/python.exe"
+$env:M6_RUN = "racing_lab/runs/M6-20261227T052628.093923Z"
+$env:M7_RUN = "racing_lab/runs/M7-20261228T063517.093905Z"
+$env:M1_V1 = "../ApexIQ"
+$nine = "racing_lab/runs/M9-20261228T075250.271641Z"
+# & $py -m racing_lab.m9_score $env:M7_RUN $env:M6_RUN --workers 6
+# & $py -m racing_lab.m9_bands $env:M1_V1 $nine
+# & $py -m racing_lab.m9_report $nine
+& $py -m racing_lab.m9_export $nine $env:M7_RUN $env:M6_RUN
+& $py -m pytest -q racing_lab/tests -k m9
+Push-Location racing_lab/viewer
+npm ci
+npm run build:m9
+npm run test:m9
+Pop-Location
+```
+
+Open racing_lab/viewer/dist/m9.html offline. Keep weights, geometry, race snapshots and generated viewer artifacts local. To verify the published summaries without those inputs, run `python -m pytest -q racing_lab/tests/test_m9_report.py -k archived_transfer` in the Lab environment.
