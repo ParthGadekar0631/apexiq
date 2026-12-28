@@ -45,6 +45,9 @@ def validation(replay, test):
         for mode in ("m10", "noisy"):
             frames = np.array(run["variants"][mode]["frames"])
             trace = frames[:, [2, 3, 4, 5, 6, 1, 6, 7]]
+            # Viewer stores the upcoming command. Metrics take the completed step.
+            trace[1:, 7] = frames[:-1, 7]
+            trace[0, 7] = 0.0
             for (driver, lap), measurement in test.items():
                 rows.append(
                     {

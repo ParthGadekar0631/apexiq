@@ -16,8 +16,30 @@ from .m10_export import replay
 from .m10_replay import simulate as legacy
 from .m10_report import CONTROLS, read
 from .m10_track import Sector
+from .m11_physics import RELAXATION_M, STIFFNESS
 from .m11_replay import MODES, simulate
 from .m11_score import lock, sector
+
+
+def dynamics(frames, p):
+    slip = 0.0
+    previous = None
+    for row in frames:
+        if previous is not None:
+            angle = (previous[6] + row[6]) / 2
+            goal = np.arctan(np.tan(angle) * previous[5] ** 2 / (p[1] * STIFFNESS))
+            slip += (goal - slip) * (
+                1 - np.exp(-previous[5] * (row[0] - previous[0]) / RELAXATION_M)
+            )
+        q = 0.5 * p[7] * row[5] ** 2
+        row.extend(
+            [
+                round(float(np.degrees(slip)), 3),
+                round(q * p[6]),
+                round(q * (p[5] + 0.016 * p[6] ** 2)),
+            ]
+        )
+        previous = row
 
 
 def comparison(folder, seven, six):
@@ -38,6 +60,7 @@ def comparison(folder, seven, six):
         for mode in MODES:
             expected = scores[case["case"], mode, 0 if mode in CONTROLS else 21]
             variants[mode] = replay(simulate(sim, case, model, mode), case, expected)
+            dynamics(variants[mode]["frames"], sim.p)
         runs.append(
             {
                 **case,
