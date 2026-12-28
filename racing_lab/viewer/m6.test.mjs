@@ -1,10 +1,20 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { limit, poses, sample } from "./sync.ts";
-const d = JSON.parse(readFileSync("dist/m6.json"));
-assert.equal(d.version, 2);
-for (const { base, early, late, selected: b } of d.runs) {
-  for (const a of [base, early, late]) {
+const m7 = process.argv.includes("--m7");
+const d = JSON.parse(readFileSync(m7 ? "dist/m7.json" : "dist/m6.json"));
+assert.equal(d.version, m7 ? 3 : 2);
+for (const { base, early, late, selected } of d.runs) {
+  for (const [a, b] of m7
+    ? [
+        [base, early],
+        [base, late],
+      ]
+    : [
+        [base, selected],
+        [early, selected],
+        [late, selected],
+      ]) {
     for (const distance of [true, false]) {
       const max = limit(a, b, distance);
       const [x, y] = poses(a, b, max, distance);
@@ -21,4 +31,4 @@ for (const { base, early, late, selected: b } of d.runs) {
     }
   }
 }
-console.log(d.runs.length * 3, "M6 pairs passed in both clock modes");
+console.log(d.runs.length * (m7 ? 2 : 3), "pairs passed in both clock modes");

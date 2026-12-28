@@ -13,6 +13,7 @@ export type Pair = {
   source?: string;
 };
 export type Data = {
+  version: number;
   run: string;
   selection?: { run: string };
   road: number[][];

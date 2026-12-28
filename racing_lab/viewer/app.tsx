@@ -15,6 +15,7 @@ import { sample, poses, limit, type Attempt, type Data } from "./sync";
 import { createScene } from "./scene";
 const data: Data = JSON.parse(document.getElementById("data")!.textContent!);
 const m6 = data.selection;
+const m7 = data.version === 3;
 const end = (a: Attempt) => a.frames.at(-1)![0];
 const ms = (t: number) => (t > 0 ? "+" : "") + Math.round(t * 1000) + " ms";
 function Toggle({
@@ -217,7 +218,7 @@ function Plot({
 }
 function App() {
   const [index, select] = useState(0),
-    [stage, checkpoint] = useState(m6 ? "Optimized" : "250k"),
+    [stage, checkpoint] = useState(m7 ? "M7" : m6 ? "Optimized" : "250k"),
     [mode, sync] = useState("Time"),
     [camera, view] = useState("Overhead"),
     [visible, toggle] = useState(true),
@@ -235,10 +236,16 @@ function App() {
           ? pair.early
           : pair.late,
     primary = m6 ? stage : "Optimized",
-    candidate = m6 ? "M6 · " + pair.steps! / 1000 + "k" : "PPO · " + stage,
+    policyName = m7 ? stage : m6 ? "M6" : "PPO",
+    candidate = m7
+      ? stage
+      : m6
+        ? "M6 · " + pair.steps! / 1000 + "k"
+        : "PPO · " + stage,
     b = failed
       ? a
-      : (pair.selected ?? (stage === "250k" ? pair.late : pair.early));
+      : (pair.selected ??
+        (stage === "250k" || stage === "M7" ? pair.late : pair.early));
   const distance = mode === "Distance",
     max = limit(a, b, distance);
   const [x, y] = poses(a, b, Math.min(t, max), distance);
@@ -295,7 +302,9 @@ function App() {
         <div className="brand">
           <em>///</em> ApexIQ <span>RACING LAB</span>
         </div>
-        <small>MONZA-INSPIRED SIMULATION　 /　 {m6 ? "M6" : "M5"}</small>
+        <small>
+          MONZA-INSPIRED SIMULATION　 /　 {m7 ? "M7" : m6 ? "M6" : "M5"}
+        </small>
       </header>
       <section className="flex heading">
         <div>
@@ -333,10 +342,15 @@ function App() {
           </select>
           {!failed && (
             <>
+              {m7 && <span>Ghost · seed {pair.seed}</span>}
               {m6 && <span>M6 · seed {pair.seed} vs</span>}
               <Toggle
                 items={
-                  m6 ? ["Optimized", "Old 25k", "Old 250k"] : ["25k", "250k"]
+                  m7
+                    ? ["M6", "M7"]
+                    : m6
+                      ? ["Optimized", "Old 25k", "Old 250k"]
+                      : ["25k", "250k"]
                 }
                 value={stage}
                 set={(s) => {
@@ -351,7 +365,15 @@ function App() {
                   seek(
                     Math.min(
                       distance ? sample(next.frames, x[1], 1)[0] : t,
-                      m6 ? limit(next, b, distance) : end(next),
+                      m7
+                        ? limit(
+                            next,
+                            s === "M7" ? pair.late : pair.early,
+                            distance,
+                          )
+                        : m6
+                          ? limit(next, b, distance)
+                          : end(next),
                     ),
                   );
                 }}
@@ -485,7 +507,7 @@ function App() {
                     jump(distance ? sample(a.frames, tight[1], 1)[0] : tight[0])
                   }
                 >
-                  {m6 ? "M6" : "PPO"} min · {tight[8].toFixed(2)} m
+                  {policyName} min · {tight[8].toFixed(2)} m
                 </button>
               )}
               <button onClick={() => jump(max)}>
@@ -519,8 +541,7 @@ function App() {
                 ) : (
                   <>
                     <small>
-                      FINISH GAP　 /　 {m6 ? "M6" : "PPO"} −{" "}
-                      {primary.toUpperCase()}
+                      FINISH GAP　 /　 {policyName} − {primary.toUpperCase()}
                     </small>
                     <div className="flex">
                       <strong>{ms(delta)}</strong>
@@ -528,7 +549,7 @@ function App() {
                         {delta > 0
                           ? primary + " wins"
                           : delta < 0
-                            ? (m6 ? "M6" : "PPO") + " wins"
+                            ? policyName + " wins"
                             : "Tie"}
                       </span>
                     </div>
@@ -612,6 +633,7 @@ function App() {
               matched laps.{" "}
             </span>
           )}
+          {m7 && "M7 uses known simulated grip. M6 assumes nominal grip. "}
           Distance alignment is approximate. Vertical colored marks show
           simulated brake onset. All paths are simulated.
         </p>

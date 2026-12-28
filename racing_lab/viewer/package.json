@@ -21,6 +21,8 @@
     "check": "node node_modules/typescript/bin/tsc",
     "test": "node --experimental-strip-types sync.test.mjs",
     "build:m6": "node node_modules/typescript/bin/tsc && node build.mjs --m6",
-    "test:m6": "node --experimental-strip-types m6.test.mjs"
+    "test:m6": "node --experimental-strip-types m6.test.mjs",
+    "build:m7": "node node_modules/typescript/bin/tsc && node build.mjs --m7",
+    "test:m7": "node --experimental-strip-types m6.test.mjs --m7"
   }
 }
