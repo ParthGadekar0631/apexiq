@@ -18,7 +18,7 @@ FOLDERS = {
 GRID = np.arange(int(ENTRY), int(EXIT) + 1, 10)
 
 
-def align(rows, a, b):
+def align(rows, a, b, grid=GRID):
     times = np.array([utc(r["date"]) - a for r in rows])
     speed = np.array([r["speed"] for r in rows], dtype=float)
     t = np.unique(np.r_[0, times[(times > 0) & (times < b - a)], b - a])
@@ -35,14 +35,14 @@ def align(rows, a, b):
         raise ValueError("Distance mismatch")
     m *= LENGTH / m[-1]
     stations = np.interp(times, t, m)
-    nearest = np.abs(stations[:, None] - GRID).argmin(axis=0)
+    nearest = np.abs(stations[:, None] - grid).argmin(axis=0)
     brake = np.array([rows[i]["brake"] for i in nearest])
     if not np.isin(brake, [0, 100]).all():
         raise ValueError("Unsupported brake value")
-    return np.column_stack((np.interp(GRID, m, v), brake))
+    return np.column_stack((np.interp(grid, m, v), brake))
 
 
-def bands(v1):
+def bands(v1, grid=GRID):
     ctx = context(v1)
     feeds = {d: load(DATA / name, d) for d, name in FOLDERS.items()}
     laps = matched({d: screen(ctx, streams, d) for d, streams in feeds.items()}, 2)
@@ -59,9 +59,9 @@ def bands(v1):
         traces = []
         for n in laps:
             a, b = starts[n], starts[n + 1]
-            traces.append(align(car.window(a, b, True), a, b))
+            traces.append(align(car.window(a, b, True), a, b, grid))
         q = np.percentile(traces, [25, 50, 75], axis=0, method="nearest")
-        for i, s in enumerate(GRID):
+        for i, s in enumerate(grid):
             for j, key in enumerate(("speed", "brake")):
                 out.append(
                     {
