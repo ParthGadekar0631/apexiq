@@ -222,3 +222,38 @@ Pop-Location
 ```
 
 Open racing_lab/viewer/dist/m9.html offline. Keep weights, geometry, race snapshots and generated viewer artifacts local. To verify the published summaries without those inputs, run `python -m pytest -q racing_lab/tests/test_m9_report.py -k archived_transfer` in the Lab environment.
+
+## M10 · Continuous T1–T5
+
+[Protocol, comparison and viewer guide](../docs/racing-lab/m10/README.md). Start from the Lab worktree root with the M2 geometry, M6/M7 checkpoints, M1 snapshots and the pinned environment. Keep generated files under the ignored dist and runs directories. The Blender builder uses a separate Python 3.13 environment. Run it as a standalone script in that environment because it initializes an empty Blender scene and writes formula.blend and formula.json.
+
+```powershell
+$py = "racing_lab/.venv/Scripts/python.exe"
+$env:M6_RUN = "racing_lab/runs/M6-20261227T052628.093923Z"
+$env:M7_RUN = "racing_lab/runs/M7-20261228T063517.093905Z"
+$env:M1_V1 = "../ApexIQ"
+$ten = "racing_lab/runs/M10-20261228T080953.754785Z"
+$env:M10_JSON = "racing_lab/viewer/dist/m10.json"
+
+# Fresh evaluation only. Set $ten to the new printed folder before generating tables.
+# & $py -m racing_lab.m10_score $env:M7_RUN $env:M6_RUN --workers 6
+# & $py -m racing_lab.m10_report $ten
+# & $py -m racing_lab.m10_telemetry $ten --v1 $env:M1_V1
+
+& $py -m racing_lab.m10_export $ten $env:M7_RUN $env:M6_RUN
+# Fresh evaluation only, after export
+# & $py -m racing_lab.m10_telemetry $ten --replay $env:M10_JSON
+
+py -3.13 -m venv racing_lab/.venv/art
+$art = "racing_lab/.venv/art/Scripts/python.exe"
+& $art -m pip install bpy==5.3.1
+& $art racing_lab/viewer/formula.py
+& $py -m pytest -q racing_lab/tests -k m10
+Push-Location racing_lab/viewer
+npm ci
+npm run build:m10
+npm run test:m10
+Pop-Location
+```
+
+Open racing_lab/viewer/dist/m10.html offline with WebGL 2 and floating-point render targets. The editable car is in the same directory. For a source-only audit of the score tables use `python -m pytest -q racing_lab/tests/test_m10_report.py -k archived_transfer` in the Lab environment.
