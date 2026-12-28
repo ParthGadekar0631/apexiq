@@ -289,3 +289,32 @@ Pop-Location
 ```
 
 Open racing_lab/viewer/dist/m11.html offline. To audit the published tables without private files, unset M1_V1 and M11_JSON and run `python -m pytest -q racing_lab/tests/test_m11_report.py` from the Lab environment.
+
+## M12 · Lesmo and tyres
+
+[Evaluation and assumptions](../docs/racing-lab/m12/README.md). Use the M11 setup including its Blender asset, pinned Lab environment, local track, snapshots and checkpoints. The archived run already has scores and race bands. For new training set $twelve to the printed output folder and generate tables once. The scripts preserve existing experiment files.
+
+```powershell
+$py = "racing_lab/.venv/Scripts/python.exe"
+$env:M6_RUN = "racing_lab/runs/M6-20261227T052628.093923Z"
+$env:M7_RUN = "racing_lab/runs/M7-20261228T063517.093905Z"
+$env:M1_V1 = "../ApexIQ"
+$twelve = "racing_lab/runs/M12-20261228T205910.418724Z"
+
+# & $py -m racing_lab.m12_train $env:M7_RUN $env:M6_RUN
+# Set $twelve to the new folder before the next three commands.
+# & $py -m racing_lab.m12_score $twelve $env:M7_RUN $env:M6_RUN --workers 5
+# & $py -m racing_lab.m12_report $twelve
+# & $py -m racing_lab.m12_bands $env:M1_V1 $twelve
+
+$env:M12_RUN = $twelve
+& $py -m racing_lab.m12_export $twelve $env:M7_RUN $env:M6_RUN
+& $py -m pytest -q racing_lab/tests -k m12
+Push-Location racing_lab/viewer
+npm ci
+npm run build:m12
+npm run test:m12
+Pop-Location
+```
+
+Open racing_lab/viewer/dist/m12.html. For a source-only audit run `python -m pytest -q racing_lab/tests/test_m12_evidence.py -k pairing` in the Lab environment. The published summary includes the additional 10 ms timing sensitivity check derived from the archived scores.
