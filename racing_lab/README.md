@@ -172,3 +172,29 @@ Pop-Location
 ```
 
 Open racing_lab/viewer/dist/m7.html. Without private files the committed scores still support offline report verification. Leave M7_RUN unset to skip the archived checkpoint test. The replay examples and regression test are specific to the archived experiment.
+
+## M8 · Changing surfaces and estimated grip
+
+[Results, sensor assumptions and viewer guide](../docs/racing-lab/m8/README.md). Use the pinned Lab environment, private geometry and archived checkpoints. Run from the Lab worktree root. A source checkout can independently verify the committed result tables without private files.
+
+```powershell
+$py = "racing_lab/.venv/Scripts/python.exe"
+$env:M4_RUN = "racing_lab/runs/M4-20261226T223653.185891Z"
+$env:M6_RUN = "racing_lab/runs/M6-20261227T052628.093923Z"
+$env:M7_RUN = "racing_lab/runs/M7-20261228T063517.093905Z"
+$eight = "racing_lab/runs/M8-20261228T065711.633757Z"
+
+# To rerun scoring, use the printed folder for $eight and generate its reports once.
+# & $py -m racing_lab.m8_score $env:M7_RUN $env:M6_RUN --workers 6
+# & $py -m racing_lab.m8_report $eight
+
+& $py -m racing_lab.m8_export $eight $env:M7_RUN $env:M6_RUN $env:M4_RUN
+& $py -m pytest -q racing_lab/tests -k m8
+Push-Location racing_lab/viewer
+npm ci
+npm run build:m8
+npm run test:m8
+Pop-Location
+```
+
+Open racing_lab/viewer/dist/m8.html offline. Keep the generated HTML, replay JSON, geometry and weights local. Unset M6_RUN and M7_RUN to skip the optional local parity test on a source-only checkout.
