@@ -15,7 +15,9 @@ import { sample, poses, limit, type Attempt, type Data } from "./sync";
 import { createScene } from "./scene";
 const data: Data = JSON.parse(document.getElementById("data")!.textContent!);
 const m6 = data.selection;
-const m10 = data.version === 6;
+const m11 = data.version === 7;
+const m10 = m11 || data.version === 6;
+const generation = m11 ? "M11" : "M10";
 const m9 = m10 || data.version === 5;
 const m8 = data.version === 4 || m9;
 const origin = data.gates[0],
@@ -24,6 +26,8 @@ const ticks = Array.from({ length: 6 }, (_, i) => origin + (span * i) / 5);
 const firstTurn = m10 ? 1 : m9 ? 2 : 1;
 function referenceCar(pair: Data["runs"][number], name: string) {
   if (name === "Live" || name === "PPO live") return pair.variants!.live;
+  if (name === "M10") return pair.variants!.m10;
+  if (name === "Brake only") return pair.variants!.coast;
   if (name === "M8") return pair.variants!.m8;
   if (name === "Nominal") return pair.variants!.planner;
   return pair.base;
@@ -88,7 +92,10 @@ function Track({
       scene.current?.dispose();
       scene.current = null;
     };
-  }, [a, b, failed]);
+  }, [m11 ? null : a, m11 ? null : b, failed]);
+  useEffect(() => {
+    if (m11) scene.current?.replaceRuns(a, b);
+  }, [a, b]);
   useEffect(() => {
     scene.current?.render(x, y, camera, show);
   }, [x, y, camera, show]);
@@ -159,6 +166,18 @@ function Metrics({
           {warn ? "⚠ " : ""}Clearance {r[8].toFixed(2)} m
         </span>
       </div>
+      {m11 && r.length >= 12 && (
+        <>
+          <div className="flex detail">
+            <span>Effective slip</span>
+            <code>{r[9].toFixed(2)}°</code>
+          </div>
+          <div className="flex detail">
+            <span>Downforce {r[10]} N</span>
+            <span>Drag {r[11]} N</span>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -262,9 +281,13 @@ function Grip({
   go: (s: number) => void;
 }) {
   const reading = gripAt(b, y[0]);
-  const baseline = m10
-    ? data.runs.find((pair) => pair.variants?.m8 === a)?.variants?.m8
-    : undefined;
+  const baseline =
+    m11 &&
+    data.runs.some((p) => p.variants?.m10 === a || p.variants?.coast === a)
+      ? a
+      : m10
+        ? data.runs.find((pair) => pair.variants?.m8 === a)?.variants?.m8
+        : undefined;
   const graph = useMemo(() => {
     const rows = b.grip!;
     const pts = (f: (g: number[]) => number) =>
@@ -329,18 +352,19 @@ function Grip({
         <h2>
           Surface grip{" "}
           <small>
-            AT {m10 ? "M10" : "M8"} · {y[1].toFixed(1)} M
+            AT {m10 ? generation : "M8"} · {y[1].toFixed(1)} M
           </small>
         </h2>
         <div className="tools">
           <code style={{ color: "#89ccff" }}>Actual {pct(reading[0])}</code>
           {baseline && (
             <code style={{ color: "#c2fa48" }}>
-              M8 estimate {pct(gripAt(a, sample(a.frames, y[1], 1)[0])[1])}
+              {m11 ? "Reference" : "M8"} estimate{" "}
+              {pct(gripAt(a, sample(a.frames, y[1], 1)[0])[1])}
             </code>
           )}
           <code style={{ color: "#ff785c" }}>
-            {m10 ? "M10 estimate" : "Estimate"} {pct(reading[1])}
+            {m10 ? generation + " estimate" : "Estimate"} {pct(reading[1])}
           </code>
           <code style={{ color: "#f6e8a2" }}>Applied {pct(reading[2])}</code>
           <code>
@@ -389,12 +413,14 @@ const route = m9
   : "";
 function App() {
   const [index, select] = useState(0),
-    [reference, compare] = useState(m10 ? "M8" : m9 ? "Aware" : "Entry"),
+    [reference, compare] = useState(
+      m11 ? "M10" : m10 ? "M8" : m9 ? "Aware" : "Entry",
+    ),
     [stage, checkpoint] = useState(
       m8 ? "Noisy" : m7 ? "M7" : m6 ? "Optimized" : "250k",
     ),
-    [mode, sync] = useState("Time"),
-    [camera, view] = useState(m10 ? "Chase" : "Overhead"),
+    [mode, sync] = useState(m11 ? "Distance" : "Time"),
+    [camera, view] = useState(m11 ? "Front" : m10 ? "Chase" : "Overhead"),
     [visible, toggle] = useState(true),
     [rate, change] = useState("1×"),
     [play, start] = useState(false),
@@ -422,7 +448,7 @@ function App() {
         : m6
           ? stage
           : "Optimized",
-    policyName = m10 ? "M10" : m8 ? "M8" : m7 ? stage : m6 ? "M6" : "PPO",
+    policyName = m10 ? generation : m8 ? "M8" : m7 ? stage : m6 ? "M6" : "PPO",
     candidate = m8
       ? policyName + " " + stage
       : m7
@@ -486,7 +512,7 @@ function App() {
   const band =
     data.derived[driver]?.speed[Math.round(((m10 ? y : x)[1] - origin) / 10)];
   const delta = end(b) - end(a);
-  const brake = (m10 && !distance ? b : a).frames.find(
+  const brake = (m11 || (m10 && !distance) ? b : a).frames.find(
     (r) => r[7] < (m10 ? -0.16 : -0.05),
   );
   return (
@@ -497,7 +523,17 @@ function App() {
         </div>
         <small>
           MONZA-INSPIRED SIMULATION　 /　{" "}
-          {m10 ? "M10" : m9 ? "M9" : m8 ? "M8" : m7 ? "M7" : m6 ? "M6" : "M5"}
+          {m10
+            ? generation
+            : m9
+              ? "M9"
+              : m8
+                ? "M8"
+                : m7
+                  ? "M7"
+                  : m6
+                    ? "M6"
+                    : "M5"}
         </small>
       </header>
       <section className="flex heading">
@@ -554,7 +590,9 @@ function App() {
                   <Toggle
                     items={
                       m10
-                        ? ["M8", "Aware", "PPO live"]
+                        ? m11
+                          ? ["M10", "Brake only", "Aware", "PPO live"]
+                          : ["M8", "Aware", "PPO live"]
                         : m9
                           ? ["Nominal", "Aware", "PPO live"]
                           : ["Entry", "Live"]
@@ -685,8 +723,8 @@ function App() {
                   strokeLinecap="round"
                 />
                 <circle
-                  cx={x[2]}
-                  cy={-x[3]}
+                  cx={(m11 ? y : x)[2]}
+                  cy={-(m11 ? y : x)[3]}
                   r="44"
                   stroke="#151821"
                   strokeWidth="14"
@@ -798,7 +836,15 @@ function App() {
                 </button>
               )}
               {brake && (
-                <button onClick={() => jump(brake[0])}>
+                <button
+                  onClick={() =>
+                    jump(
+                      m11 && distance
+                        ? sample(a.frames, brake[1], 1)[0]
+                        : brake[0],
+                    )
+                  }
+                >
                   Brake · {Math.round(brake[1])} m
                 </button>
               )}
@@ -861,16 +907,19 @@ function App() {
                 ) : (
                   <>
                     <small>
-                      FINISH GAP　 /　 {policyName} − {primary.toUpperCase()}
+                      {m11 && primary === "M10" ? "MODEL GAP" : "FINISH GAP"}　
+                      /　 {policyName} − {primary.toUpperCase()}
                     </small>
                     <div className="flex">
                       <strong>{ms(delta)}</strong>
                       <span>
-                        {delta > 0
-                          ? primary + " wins"
-                          : delta < 0
-                            ? policyName + " wins"
-                            : "Tie"}
+                        {m11 && primary === "M10"
+                          ? "Physics changed"
+                          : delta > 0
+                            ? primary + " wins"
+                            : delta < 0
+                              ? policyName + " wins"
+                              : "Tie"}
                       </span>
                     </div>
                     <code>
@@ -908,7 +957,8 @@ function App() {
               {band && (
                 <>
                   {m10 &&
-                    "M10 Δ " +
+                    generation +
+                      " Δ " +
                       (sample(b.frames, band[0], 1)[5] * 3.6 - band[2]).toFixed(
                         1,
                       ) +
@@ -970,11 +1020,15 @@ function App() {
             <span>
               {m9 &&
                 "Lap distance is speed-integrated and may shift the braking zone. "}
-              Blue shows OpenF1 speed and braking (bottom strip) across 11
-              matched laps.{" "}
+              Blue shows OpenF1 speed and braking (bottom strip) across{" "}
+              {m11 ? (driver === "PIA" ? 11 : 4) : 11}
+              {m11 ? "held-out" : "matched"} laps.{" "}
             </span>
           )}
-          {m10 &&
+          {m11 &&
+            "Coral follows M11. Lime shows the reference. M10 uses earlier physics. Brake only disables lateral grip updates. Aware and PPO live use exact grip. Slip and aerodynamic forces are simulated. "}
+          {!m11 &&
+            m10 &&
             "Follow the coral M10 car. The lime reference ghost hides during overlap. M8 uses the original noisy filter continuously. Aware uses exact grip without PPO. PPO live uses exact grip with M7. M10 filters synthetic sensors. "}
           {!m10 &&
             m9 &&

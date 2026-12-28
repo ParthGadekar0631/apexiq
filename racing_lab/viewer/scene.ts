@@ -2,6 +2,7 @@ import * as T from "three";
 import { type Attempt, sample } from "./sync";
 import { formula, asphalt } from "./formula";
 import { lighting } from "./lighting";
+import { detailed, circuit } from "./monza";
 const modern = !!document.getElementById("formula");
 const V = T.Vector3;
 function car(scene: T.Scene, tint: number, ghost: boolean, start: number) {
@@ -147,7 +148,7 @@ function landscape(scene: T.Scene, road: number[][]) {
       point(s, 1, 0, 0),
       point(r, -1, 0, 0),
       point(s, -1, 0, 0),
-      0x404751,
+      detailed ? 0x484746 : 0x404751,
     );
     for (const side of [-1, 1]) {
       function strip(a: number, b: number, h: number, color: number, end = h) {
@@ -160,9 +161,18 @@ function landscape(scene: T.Scene, road: number[][]) {
         );
       }
       strip(-0.2, 0, 0.012, 0xf2eee1);
-      strip(0, 1.1, 0.01, Math.floor(i / 4) % 2 ? 0xd43e34 : 0xe8e7e1);
-      strip(1.1, 2.25, 0.006, 0x20836a);
-      strip(2.25, 6, 0, 0xb9ab8b);
+      const kerb =
+        !detailed ||
+        (r[0] >= 870 && r[0] <= 1040) ||
+        (r[0] > 2090 && r[0] < 2260);
+      strip(
+        0,
+        1.1,
+        0.01,
+        kerb ? (Math.floor(i / 4) % 2 ? 0xd43e34 : 0xe8e7e1) : 0x55753a,
+      );
+      strip(1.1, 2.25, 0.006, kerb ? 0x20836a : 0x567d36);
+      strip(2.25, 6, 0, kerb ? 0xb9ab8b : 0x66833a);
       strip(6, 6.2, 0, 0x92999c, 1);
       strip(6.2, 6.5, 1, 0xcad3d7);
     }
@@ -178,6 +188,10 @@ function landscape(scene: T.Scene, road: number[][]) {
   );
   pavement.receiveShadow = modern;
   scene.add(pavement);
+  if (detailed) {
+    circuit(scene, road);
+    return;
+  }
   const trees = new T.InstancedMesh(
     new T.IcosahedronGeometry(1, modern ? 1 : 0),
     new T.MeshLambertMaterial(),
@@ -254,13 +268,30 @@ export function createScene(
     : null;
   const a = car(scene, failed ? 0xff6451 : 0xc2fa48, modern, base.frames[0][1]),
     b = car(scene, 0xff674f, !modern, other.frames[0][1]);
-  const referenceLine = line(
+  let referenceLine = line(
     scene,
     base.frames,
     failed ? 0xff6451 : 0xc2fa48,
     modern,
   );
-  const overlay = line(scene, other.frames, 0xff654d, !modern);
+  let overlay = line(scene, other.frames, 0xff654d, !modern);
+  function replaceRuns(first: Attempt, second: Attempt) {
+    // All M11 runs share the same start station, circuit and car meshes.
+    if (first !== base) {
+      scene.remove(referenceLine);
+      referenceLine.geometry.dispose();
+      referenceLine.material.dispose();
+      referenceLine = line(scene, first.frames, 0xc2fa48, true);
+      base = first;
+    }
+    if (second !== other) {
+      scene.remove(overlay);
+      overlay.geometry.dispose();
+      overlay.material.dispose();
+      overlay = line(scene, second.frames, 0xff654d, false);
+      other = second;
+    }
+  }
   function render(row: number[], ghost: number[], view: string, show: boolean) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
@@ -301,7 +332,11 @@ export function createScene(
     } else {
       const station = Math.round(row[1] / 30) * 30;
       const [, x, y, u, v] = sample(road, station);
-      camera.position.set(x + (x - u) * 0.91, y + (y - v) * 0.91, 8);
+      camera.position.set(
+        x + (x - u) * (detailed ? 0.38 : 0.91),
+        y + (y - v) * (detailed ? 0.38 : 0.91),
+        detailed ? 4.3 : 8,
+      );
       camera.lookAt(p.addScaledVector(dir, 1.8));
     }
     if (fx) fx.draw(row[2], row[3], w, h, view !== "Overhead");
@@ -309,16 +344,22 @@ export function createScene(
   }
   return {
     render,
+    replaceRuns,
     dispose() {
       scene.traverse((o) => {
         if (o instanceof T.Mesh) {
           o.geometry.dispose();
+          o.material.map?.dispose();
           o.material.normalMap?.dispose();
           o.material.dispose();
           if (o instanceof T.InstancedMesh) o.dispose();
         }
       });
       fx?.dispose();
+      // The next renderer reuses this canvas and initializes 3D textures.
+      const gl = renderer.getContext();
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       renderer.dispose();
     },
   };

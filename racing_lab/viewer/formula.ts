@@ -1,3 +1,4 @@
+import { detailed } from "./monza";
 import * as T from "three";
 
 export function formula(
@@ -11,6 +12,8 @@ export function formula(
   scene.add(group);
   const colors: Record<string, number> = {
     paint,
+    trim: 0x11192a,
+    gold: 0xffbf34,
     tyre: 0x191a1e,
     carbon: 0x181d26,
     metal: 0x9da8b7,
@@ -47,10 +50,49 @@ export function formula(
     mesh.receiveShadow = true;
     group.add(mesh);
   }
+  if (detailed && !ghost) {
+    const badge = document.createElement("canvas");
+    badge.width = 512;
+    badge.height = 96;
+    const ctx = badge.getContext("2d")!;
+    ctx.fillStyle = "#121825";
+    ctx.fillRect(0, 0, 512, 96);
+    ctx.fillStyle = "#f3f5ff";
+    ctx.font = "italic 900 76px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("APEXIQ", 256, 76);
+    const map = new T.CanvasTexture(badge);
+    map.colorSpace = T.SRGBColorSpace;
+    const panel = new T.Mesh(
+      new T.PlaneGeometry(1.18, 0.21),
+      new T.MeshStandardMaterial({ map }),
+    );
+    panel.rotation.set(Math.PI / 2, 0, -Math.PI / 2, "ZXY");
+    panel.position.set(-0.918, 0, 1.003);
+    group.add(panel);
+    const shade = document.createElement("canvas");
+    shade.width = shade.height = 128;
+    const brush = shade.getContext("2d")!,
+      gradient = brush.createRadialGradient(64, 64, 15, 64, 64, 64);
+    gradient.addColorStop(0, "#050505d0");
+    gradient.addColorStop(1, "#05050500");
+    brush.fillStyle = gradient;
+    brush.fillRect(0, 0, 128, 128);
+    const contact = new T.Mesh(
+      new T.PlaneGeometry(6.1, 2.8),
+      new T.MeshBasicMaterial({
+        map: new T.CanvasTexture(shade),
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    contact.position.set(1.78, 0, -0.006);
+    group.add(contact);
+  }
   const hub = new T.Object3D();
   return (row: number[], show: boolean) => {
     group.visible = show;
-    group.position.set(row[2], row[3], 0.028);
+    group.position.set(row[2], row[3], detailed ? 0.012 : 0.028);
     group.rotation.z = row[4];
     for (let i = 0; i < 4; i++) {
       hub.position.set(i < 2 ? 0 : 3.6, i % 2 ? 0.79 : -0.79, 0.36);

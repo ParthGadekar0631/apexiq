@@ -1,12 +1,15 @@
 """Build an original Z-up, rear-axle-origin formula car using Blender bpy 5.3.1."""
 
 import json
+import sys
 from math import cos, pi, sin
 from pathlib import Path
 
 import bpy
 from mathutils import Vector
 
+detail = "--m11" in sys.argv
+asset = "formula11" if detail else "formula"
 out = Path(__file__).resolve().parent / "dist"
 out.mkdir(exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -19,6 +22,8 @@ palette = {
     "white": "ffffff",
     "lamp": "ff2917",
 }
+if detail:
+    palette.update(paint="fa4224", gold="ffc330", trim="101826")
 materials = {}
 for key, color in palette.items():
     m = bpy.data.materials.new(key)
@@ -116,7 +121,10 @@ loft("Intake", [(1.55, 1.12, 0.126, 0.099), (1.57, 1.12, 0.12, 0.095)], "carbon"
 rod("Halo pillar", (2.36, 0, 0.7), (2.18, 0, 1.04), 0.028)
 rod("Rear pylon", (-0.43, 0, 0.21), (-0.59, 0, 0.97), 0.072)
 rod("Rain light", (-0.56, 0, 0.35), (-0.53, 0, 0.35), 0.072, "lamp")
-for mat, z, r in [("white", 0.91, 0.212), ("visor", 0.95, 0.216)]:
+for mat, z, r in [
+    ("white", 0.97 if detail else 0.91, 0.212),
+    ("visor", 1.01 if detail else 0.95, 0.216),
+]:
     bpy.ops.mesh.primitive_uv_sphere_add(
         segments=24, ring_count=12, radius=r, location=(1.85, 0, z)
     )
@@ -161,6 +169,89 @@ for x, z, width in [(-0.58, 0.9, 0.61), (4.18, 0.112, 0.96)]:
             "paint" if i == 1 else "carbon",
         )
 
+if detail:
+    # Raised chine, diffuser strakes, wheel tethers and ducting.
+    loft(
+        "Engine fin",
+        [(0.04, 0.75, 0.013, 0.045), (0.9, 1.0, 0.014, 0.163), (1.38, 1.1, 0.014, 0.17)],
+        "trim",
+    )
+    loft(
+        "Nose stripe",
+        [
+            (2.73, 0.806, 0.095, 0.01),
+            (2.86, 0.79, 0.09, 0.01),
+            (3.6, 0.58, 0.062, 0.009),
+            (4.34, 0.302, 0.041, 0.01),
+        ],
+        "trim",
+    )
+    for i in range(-3, 4):
+        loft(
+            "Diffuser",
+            [(-0.77, 0.162, 0.012, 0.108), (-0.08, 0.116, 0.012, 0.07), (0.31, 0.09, 0.012, 0.039)],
+            "carbon",
+            i * 0.145,
+        )
+    rod("Exhaust", (-0.54, 0, 0.59), (0.38, 0, 0.64), 0.084, "metal")
+    rod("Outlet", (-0.548, 0, 0.59), (-0.54, 0, 0.59), 0.069)
+    for s in (-1, 1):
+        loft(
+            "Floor edge",
+            [(0.57, 0.12, 0.032, 0.048), (1.55, 0.127, 0.046, 0.059), (2.51, 0.156, 0.049, 0.105)],
+            "trim",
+            s * 0.843,
+        )
+        loft(
+            "Barge vane",
+            [(2.42, 0.19, 0.018, 0.15), (2.72, 0.156, 0.017, 0.105)],
+            "carbon",
+            s * 0.685,
+        )
+        loft(
+            "Side blade",
+            [
+                (1.19, 0.478, 0.039, 0.02),
+                (1.67, 0.494, 0.044, 0.048),
+                (2.09, 0.508, 0.048, 0.052),
+                (2.23, 0.534, 0.03, 0.031),
+            ],
+            "trim",
+            s * 0.833,
+        )
+        loft(
+            "Pinstripe",
+            [(1.15, 0.49, 0.019, 0.008), (1.7, 0.548, 0.019, 0.009), (2.1, 0.565, 0.02, 0.009)],
+            "white",
+            s * 0.846,
+        )
+        for i in range(7):
+            x = 1.35 + i * 0.105
+            z = min(0.686, 0.61 + i * 0.025)
+            rod(
+                "Cooling louvre", (x, 0.465 * s, z), (x - 0.065, 0.71 * s, z - 0.059), 0.025, "trim"
+            )
+        rod("Pushrod", (3.31, 0.17 * s, 0.66), (3.64, 0.74 * s, 0.24), 0.018, "metal")
+        rod("Pullrod", (0.31, 0.22 * s, 0.62), (0.01, 0.76 * s, 0.23), 0.021)
+        for x in (0.0, 3.6):
+            rod("Brake shroud", (x, 0.588 * s, 0.36), (x, 0.625 * s, 0.36), 0.19)
+        for i in range(3):
+            loft(
+                "Wing cascade",
+                [(3.97, 0.18, 0.011, 0.073), (4.39, 0.14, 0.01, 0.055)],
+                "carbon",
+                s * (0.43 + i * 0.19),
+            )
+        loft(
+            "DRS pivot",
+            [(-0.825, 1.0, 0.021, 0.083), (-0.42, 0.95, 0.017, 0.041)],
+            "trim",
+            s * 0.642,
+        )
+        rod("Halo accent", (1.48, 0.285 * s, 0.938), (2, 0.315 * s, 1.111), 0.009, "gold")
+    for i in range(3):
+        rod("Rain LED", (-0.581, 0, 0.31 + 0.04 * i), (-0.564, 0, 0.31 + 0.04 * i), 0.016, "lamp")
+
 # Export one reusable wheel in local coordinates, with symmetric outside faces.
 body = set(bpy.context.scene.objects)
 rod("Slick", (0, -0.18, 0), (0, 0.18, 0), 0.36, "tyre", 0.034)
@@ -185,7 +276,17 @@ for s in (-1, 1):
         location=(0, 0.18 * s, 0),
         rotation=(pi / 2, 0, 0),
     )
-    finish("Sidewall", "paint")
+    finish("Sidewall", "gold" if detail else "paint")
+    if detail:
+        for i in range(12):
+            a = (i // 6) * pi + (i % 6) * 0.078
+            rod(
+                "Tyre marking",
+                (0.292 * cos(a), 0.182 * s, 0.292 * sin(a)),
+                (0.321 * cos(a), 0.182 * s, 0.321 * sin(a)),
+                0.009,
+                "gold",
+            )
 bpy.context.view_layer.update()
 data = {}
 for obj in bpy.context.scene.objects:
@@ -199,7 +300,7 @@ for obj in bpy.context.scene.objects:
             p = obj.matrix_world @ mesh.vertices[mesh.loops[idx].vertex_index].co
             n = (normal @ mesh.corner_normals[idx].vector).normalized()
             buf.extend(round(v, 5) for v in (*p, *n))
-(out / "formula.json").write_text(json.dumps(data, separators=(",", ":")))
+(out / (asset + ".json")).write_text(json.dumps(data, separators=(",", ":")))
 wheel = [obj for obj in bpy.context.scene.objects if obj not in body]
 for obj in wheel:
     for i, (x, y) in enumerate([(0, 0.79), (0, -0.79), (3.6, 0.79), (3.6, -0.79)]):
@@ -207,4 +308,4 @@ for obj in wheel:
         if i < 3:
             bpy.context.collection.objects.link(part)
         part.location += Vector((x, y, 0.36))
-bpy.ops.wm.save_as_mainfile(filepath=str(out / "formula.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=str(out / (asset + ".blend")))

@@ -257,3 +257,35 @@ Pop-Location
 ```
 
 Open racing_lab/viewer/dist/m10.html offline with WebGL 2 and floating-point render targets. The editable car is in the same directory. For a source-only audit of the score tables use `python -m pytest -q racing_lab/tests/test_m10_report.py -k archived_transfer` in the Lab environment.
+
+## M11 · Tyres and braking
+
+[Results and modelling limits](../docs/racing-lab/m11/README.md). Use the M10 prerequisites and the same private geometry and checkpoints. The archived run already contains score and validation tables. The standalone Blender builder writes formula11.blend and formula11.json into the ignored dist directory. The earlier formula model stays available.
+
+```powershell
+$py = "racing_lab/.venv/Scripts/python.exe"
+$art = "racing_lab/.venv/art/Scripts/python.exe"
+$env:M6_RUN = "racing_lab/runs/M6-20261227T052628.093923Z"
+$env:M7_RUN = "racing_lab/runs/M7-20261228T063517.093905Z"
+$env:M1_V1 = "../ApexIQ"
+$env:M11_JSON = "racing_lab/viewer/dist/m11.json"
+$eleven = "racing_lab/runs/M11-20261228T204245.906931Z"
+
+# Optional calibration audit. Use an empty folder and compare fit.csv and bands.csv with docs/racing-lab/m11.
+# New-Item -ItemType Directory racing_lab/runs/fit-audit
+# & $py -m racing_lab.m11_fit $env:M1_V1 $env:M7_RUN $env:M6_RUN racing_lab/runs/fit-audit
+# For a fresh evaluation run the next command and set $eleven to the printed directory.
+# & $py -m racing_lab.m11_score $env:M7_RUN $env:M6_RUN --workers 6
+& $py -m racing_lab.m11_export $eleven $env:M7_RUN $env:M6_RUN
+# Fresh runs only
+# & $py -m racing_lab.m11_report $eleven $env:M1_V1 $env:M11_JSON
+& $art racing_lab/viewer/formula.py --m11
+& $py -m pytest -q racing_lab/tests -k m11
+Push-Location racing_lab/viewer
+npm ci
+npm run build:m11
+npm run test:m11
+Pop-Location
+```
+
+Open racing_lab/viewer/dist/m11.html offline. To audit the published tables without private files, unset M1_V1 and M11_JSON and run `python -m pytest -q racing_lab/tests/test_m11_report.py` from the Lab environment.
