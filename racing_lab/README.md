@@ -338,3 +338,23 @@ Pop-Location
 ```
 
 Open racing_lab/viewer/dist/m13.html. Choose two strategies, select a lap bar and jump to Ascari or Parabolica. Adjust pit loss to see where the outcome changes. For an archive-free evidence check use the same pytest command with `-k matched_evidence`.
+
+## M14 | 53-lap Monza
+
+Use the M13 prerequisites and the same local archive paths. See the [decision log and results](../docs/racing-lab/m14/README.md). From the Racing Lab root run the following commands. The scorer regenerates the evidence CSVs and local viewer data.
+
+```powershell
+$py = "racing_lab/.venv/Scripts/python.exe"
+$twelve = "racing_lab/runs/M12-20261228T205910.418724Z"
+$seven = "racing_lab/runs/M7-20261228T063517.093905Z"
+$six = "racing_lab/runs/M6-20261227T052628.093923Z"
+& $py -m racing_lab.m14_score $twelve $seven $six
+& $py -m pytest -q racing_lab/tests/test_m14.py
+Push-Location racing_lab/viewer
+npm ci
+npm run build:m14
+npm run test:m14
+Pop-Location
+```
+
+Open racing_lab/viewer/dist/m14.html locally. Select a ranked strategy and press Play. The compound badge and tyre markings change after service. For the two-stop comparison select S13 M32 H. The ledger test can run independently with `-k race_ledger` in the Lab environment.
