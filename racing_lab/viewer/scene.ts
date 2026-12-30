@@ -5,8 +5,14 @@ import { lighting } from "./lighting";
 import { detailed, circuit } from "./monza";
 const modern = !!document.getElementById("formula");
 const V = T.Vector3;
-function car(scene: T.Scene, tint: number, ghost: boolean, start: number) {
-  if (modern) return formula(scene, tint, ghost, start);
+function car(
+  scene: T.Scene,
+  tint: number,
+  ghost: boolean,
+  start: number,
+  compounds = false,
+) {
+  if (modern) return formula(scene, tint, ghost, start, compounds);
   const body = new T.Group();
   scene.add(body);
   function part(
@@ -109,7 +115,7 @@ function car(scene: T.Scene, tint: number, ghost: boolean, start: number) {
     });
   };
 }
-function landscape(scene: T.Scene, road: number[][]) {
+function landscape(scene: T.Scene, road: number[][], lane?: number[][]) {
   const surface = new T.Mesh(
     road.at(-1)![0] > 6000
       ? new T.PlaneGeometry(7000, 7000)
@@ -162,6 +168,15 @@ function landscape(scene: T.Scene, road: number[][]) {
           color,
         );
       }
+      if (lane && side === -1 && r[0] >= 5440 && r[0] < 6230) {
+        if (r[0] >= 5620 && r[0] < 6100) {
+          strip(-0.2, 0, 0.012, 0xf2eee1);
+          strip(0, 5.8, 0, 0x555457);
+          strip(5.8, 6.2, 0, 0x999999, 1.05);
+          strip(6.2, 6.5, 1.05, 0xe3e4e0);
+        } else strip(0, 12, 0, 0x484746);
+        continue;
+      }
       strip(-0.2, 0, 0.012, 0xf2eee1);
       const kerb =
         !detailed ||
@@ -183,6 +198,35 @@ function landscape(scene: T.Scene, road: number[][]) {
       strip(6.2, 6.5, 1, 0xcad3d7);
     }
   }
+  if (lane) {
+    for (let i = 1; i < lane.length; i++) {
+      const a = lane[i - 1],
+        b = lane[i];
+      function lanePoint(r: number[], offset: number, h: number) {
+        return [r[3] + r[5] * offset, r[4] + r[6] * offset, h];
+      }
+      function band(u: number, v: number, h: number, color: number) {
+        quad(
+          lanePoint(a, u, h),
+          lanePoint(b, u, h),
+          lanePoint(a, v, h),
+          lanePoint(b, v, h),
+          color,
+        );
+      }
+      const central = a[0] >= 5610 && a[0] < 6110;
+      band(-3, central ? 9 : 3, 0.006, 0x504f4e);
+      if (central) band(2.6, 9, 0.008, 0x878785);
+      if (a[0] > 5500 && a[0] < 6180) {
+        band(-2.6, -2.42, 0.015, 0xeeeeea);
+        band(2.4, 2.6, 0.015, 0xeaeef3);
+      }
+      if (a[0] >= 5848 && a[0] <= 5854) {
+        band(3.55, 3.75, 0.015, 0xffc326);
+        band(6.25, 6.45, 0.015, 0xffc326);
+      }
+    }
+  }
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
   g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
@@ -195,7 +239,7 @@ function landscape(scene: T.Scene, road: number[][]) {
   pavement.receiveShadow = modern;
   scene.add(pavement);
   if (detailed) {
-    circuit(scene, road);
+    circuit(scene, road, lane);
     return;
   }
   const trees = new T.InstancedMesh(
@@ -258,6 +302,7 @@ export function createScene(
   base: Attempt,
   other: Attempt,
   failed: boolean,
+  lane?: number[][],
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   const scene = new T.Scene(),
@@ -268,12 +313,18 @@ export function createScene(
   const light = new T.DirectionalLight(0xfff2d9, 2.15);
   light.position.set(-30, 40, 60);
   scene.add(light);
-  landscape(scene, road);
+  landscape(scene, road, lane);
   const fx = modern
     ? lighting(renderer, scene, camera, light, road[960])
     : null;
-  const a = car(scene, failed ? 0xff6451 : 0xc2fa48, modern, base.frames[0][1]),
-    b = car(scene, 0xff674f, !modern, other.frames[0][1]);
+  const a = car(
+      scene,
+      failed ? 0xff6451 : 0xc2fa48,
+      modern,
+      base.frames[0][1],
+      !!lane,
+    ),
+    b = car(scene, 0xff674f, !modern, other.frames[0][1], !!lane);
   let referenceLine = line(
     scene,
     base.frames,
@@ -328,7 +379,7 @@ export function createScene(
       camera.position
         .copy(p)
         .addScaledVector(dir, 6.7)
-        .addScaledVector(new V(-dir.y, dir.x, 0), -4.4);
+        .addScaledVector(new V(-dir.y, dir.x, 0), lane && row[12] ? 3.5 : -4.4);
       camera.position.z = 1.52;
       camera.lookAt(p.addScaledVector(dir, 2.1).setZ(0.54));
     } else if (view === "Chase") {
@@ -337,12 +388,17 @@ export function createScene(
       camera.lookAt(p.addScaledVector(dir, 6));
     } else {
       const station = Math.round(row[1] / 30) * 30;
-      const [, x, y, u, v] = sample(road, station);
-      camera.position.set(
-        x + (x - u) * (detailed ? 0.38 : 0.91),
-        y + (y - v) * (detailed ? 0.38 : 0.91),
-        detailed ? 4.3 : 8,
-      );
+      if (lane && row[12]) {
+        const [, , , x, y, rx, ry] = sample(lane, station);
+        camera.position.set(x - 3.3 * rx, y - 3.3 * ry, 4.5);
+      } else {
+        const [, x, y, u, v] = sample(road, station);
+        camera.position.set(
+          x + (x - u) * (detailed ? 0.38 : 0.91),
+          y + (y - v) * (detailed ? 0.38 : 0.91),
+          detailed ? 4.3 : 8,
+        );
+      }
       camera.lookAt(p.addScaledVector(dir, 1.8));
     }
     if (fx) fx.draw(row[2], row[3], w, h, view !== "Overhead");

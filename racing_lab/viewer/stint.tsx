@@ -5,13 +5,14 @@ import { createScene } from "./scene";
 import { sample, type Attempt } from "./sync";
 
 type Lap = Attempt & { pit: boolean };
-const { runs, road, loss, seed } = JSON.parse(
+const { runs, road, loss, seed, lane } = JSON.parse(
   document.getElementById("data")!.textContent!,
 ) as {
   runs: Record<string, Lap[]>;
   road: number[][];
   loss: number;
   seed: number;
+  lane?: number[][];
 };
 const names = Object.keys(runs);
 const count = runs[names[0]].length;
@@ -45,28 +46,37 @@ function stop(name: string) {
   return runs[name].findIndex((l) => l.pit) + 1;
 }
 function App() {
-  const [focus, setFocus] = useState("Wear rule"),
-    [ref, setRef] = useState("Stay out");
+  const [focus, setFocus] = useState(lane ? "M24 H" : "Wear rule"),
+    [ref, setRef] = useState(lane ? "M37 H" : "Stay out");
   const [cost, setCost] = useState(loss),
     [view, setView] = useState("Chase"),
     [speed, setSpeed] = useState(1);
-  const [lap, setLap] = useState(10),
+  const [lap, setLap] = useState(lane ? 23 : 10),
     [playing, play] = useState(false);
-  const [t, seek] = useState(
-    () => runs[focus][lap].gates[11] - runs[focus][lap].gates[0] - 0.8,
+  const [t, seek] = useState(() =>
+    lane
+      ? runs[focus][lap].frames.find((f) => f[12] === 3)![0] - 1.8
+      : runs[focus][lap].gates[11] - runs[focus][lap].gates[0] - 0.8,
   );
   const canvas = useRef<HTMLCanvasElement>(null),
     scene = useRef<ReturnType<typeof createScene> | null>(null);
-  const a = runs[ref][lap],
-    b = runs[focus][lap];
-  const end = Math.max(duration(a), duration(b)),
+  const [raceClock, setRaceClock] = useState(!!lane);
+  const b = runs[focus][lap];
+  const end = raceClock
+      ? duration(b)
+      : Math.max(duration(runs[ref][lap]), duration(b)),
     pos = Math.min(t, end);
+  const clock = b.gates[0] + pos;
+  const ghostLap = raceClock
+    ? Math.max(0, runs[ref].filter((l) => l.gates[0] <= clock).length - 1)
+    : lap;
+  const a = runs[ref][ghostLap];
   const car = sample(b.frames, pos),
-    ghost = sample(a.frames, pos);
+    ghost = sample(a.frames, raceClock ? clock - a.gates[0] : pos);
   function elapsed(name: string, i: number) {
     return (
       runs[name][i].gates.at(-1)! +
-      (stop(name) && i >= stop(name) ? cost - loss : 0)
+      (!lane && stop(name) && i >= stop(name) ? cost - loss : 0)
     );
   }
   const gap = (i: number) => elapsed(focus, i) - elapsed(ref, i);
@@ -77,7 +87,7 @@ function App() {
     seek(at);
   }
   useEffect(() => {
-    const s = createScene(canvas.current!, road, a, b, false);
+    const s = createScene(canvas.current!, road, a, b, false, lane);
     scene.current = s;
     return () => s.dispose();
   }, []);
@@ -88,7 +98,7 @@ function App() {
     draw();
     window.addEventListener("resize", draw);
     return () => window.removeEventListener("resize", draw);
-  }, [a, b, pos, view]);
+  }, [a, b, pos, view, raceClock]);
   useEffect(() => {
     if (!playing) return;
     let last = performance.now(),
@@ -111,39 +121,47 @@ function App() {
     }
   }, [playing, t, end, lap]);
   const sector =
-    car[1] < 1100
-      ? "Rettifilo"
-      : car[1] < 1900
-        ? "Curva Grande"
-        : car[1] < 2410
-          ? "Roggia"
-          : car[1] < 2750
-            ? "Lesmo 1"
-            : car[1] < 3200
-              ? "Lesmo 2"
-              : car[1] < 3800
-                ? "Serraglio"
-                : car[1] < 4250
-                  ? "Ascari"
-                  : car[1] < 4930
-                    ? "Back straight"
-                    : car[1] < 5500
-                      ? "Parabolica"
-                      : "Main straight";
+    lane && car[12]
+      ? ["", "Pit entry", "Limiter • 80 km/h", "Tyre change", "Pit exit"][
+          car[12]
+        ]
+      : car[1] < 1100
+        ? "Rettifilo"
+        : car[1] < 1900
+          ? "Curva Grande"
+          : car[1] < 2410
+            ? "Roggia"
+            : car[1] < 2750
+              ? "Lesmo 1"
+              : car[1] < 3200
+                ? "Lesmo 2"
+                : car[1] < 3800
+                  ? "Serraglio"
+                  : car[1] < 4250
+                    ? "Ascari"
+                    : car[1] < 4930
+                      ? "Back straight"
+                      : car[1] < 5500
+                        ? "Parabolica"
+                        : "Main straight";
   return (
-    <main>
+    <main className={lane ? "race" : ""}>
       <header>
         <h1>
           <i>ApexIQ</i> <span>/</span> Racing Lab
         </h1>
-        <small>M13 &nbsp; • &nbsp; MONZA &nbsp; / &nbsp; 20 LAPS</small>
+        <small>
+          {lane ? "M14" : "M13"} &nbsp; • &nbsp; MONZA &nbsp; / &nbsp; {count}{" "}
+          LAPS
+        </small>
       </header>
       <div className="grid">
         <section>
           <div className="screen">
             <canvas ref={canvas} />
             <div className="badge">
-              L{lap + 1} &nbsp; / &nbsp; {sector}
+              {raceClock ? time(clock) + " · " : null}L{lap + 1} &nbsp; / &nbsp;{" "}
+              {sector}
             </div>
             <svg viewBox={rect}>
               <polygon
@@ -189,7 +207,7 @@ function App() {
               value={speed}
               onChange={(e) => setSpeed(+e.target.value)}
             >
-              {[0.25, 0.5, 1, 2, 5].map((v) => (
+              {[0.25, 0.5, 1, 2, 5, ...(lane ? [10, 25] : [])].map((v) => (
                 <option key={v} value={v}>
                   {v}×
                 </option>
@@ -219,10 +237,46 @@ function App() {
                 {s}
               </button>
             ))}
-            <button disabled={!stop(focus)} onClick={() => jump(stop(focus))}>
-              After pit
-            </button>
+            {lane ? null : (
+              <button disabled={!stop(focus)} onClick={() => jump(stop(focus))}>
+                After pit
+              </button>
+            )}
           </div>
+          {lane && (
+            <div className="row wrap pitlinks">
+              <select
+                aria-label="Sync"
+                value={raceClock ? "Race clock" : "Lap clock"}
+                onChange={(e) => setRaceClock(e.target.value === "Race clock")}
+              >
+                <option>Race clock</option>
+                <option>Lap clock</option>
+              </select>
+              {runs[focus].map(
+                (l, i) =>
+                  l.pit && (
+                    <div key={i}>
+                      L{i + 1}{" "}
+                      {["Entry", "Box", "Exit"].map((label, j) => (
+                        <button
+                          key={label}
+                          onClick={() =>
+                            jump(
+                              i,
+                              l.frames.find((f) => f[12] === [1, 3, 4][j])![0] -
+                                (j === 0 ? 1.3 : 0.6),
+                            )
+                          }
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  ),
+              )}
+            </div>
+          )}
         </section>
         <aside>
           <h2>Strategy comparison</h2>
@@ -254,7 +308,17 @@ function App() {
                       <option key={x}>{x}</option>
                     ))}
                   </select>
-                  <small>{stop(n) ? "Pit L" + stop(n) : "No pit"}</small>
+                  <small>
+                    {lane ? (
+                      <span className={"tyre tyre" + f[11]}>
+                        {["SOFT", "MEDIUM", "HARD"][f[11]]}
+                      </span>
+                    ) : stop(n) ? (
+                      "Pit L" + stop(n)
+                    ) : (
+                      "No pit"
+                    )}
+                  </small>
                 </div>
                 <div className="stats">
                   {["km/h", "wear", "tread °C", "fuel"].map((u, j) => (
@@ -275,7 +339,7 @@ function App() {
                   <div style={{ width: f[9] * 100 + "%" }} />
                 </div>
                 <small className="row">
-                  Lap {lap + 1} · {time(duration(runs[n][lap]))}{" "}
+                  Lap {(i ? ghostLap : lap) + 1} · {time(duration(i ? a : b))}{" "}
                   <output>Finish {time(elapsed(n, count - 1))}</output>
                 </small>
               </article>
@@ -290,23 +354,62 @@ function App() {
             {gap(count - 1) > 0 ? "behind" : "ahead of"} {ref}.
           </p>
           <div className="row">
-            <label htmlFor="cost">Pit loss</label>
-            <input
-              type="range"
-              min="0"
-              max="35"
-              id="cost"
-              value={cost}
-              onChange={(e) => setCost(+e.target.value)}
-            />
-            {cost} s <button onClick={() => setCost(loss)}>Reset</button>
+            {lane ? (
+              <small>80 km/h limiter · 2.9 s stationary · No refuelling</small>
+            ) : (
+              <>
+                <label htmlFor="cost">Pit loss</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="35"
+                  id="cost"
+                  value={cost}
+                  onChange={(e) => setCost(+e.target.value)}
+                />
+                {cost} s <button onClick={() => setCost(loss)}>Reset</button>
+              </>
+            )}
           </div>
           <p>
-            Net time added after the stop lap. Cars replay from equal lap
-            starts. The pit lane is skipped.
+            {lane
+              ? "Race clock follows elapsed time. Lap clock aligns lap starts. Gaps include pit travel and service. M37 H means medium to hard on lap 37."
+              : "Net time added after the stop lap. Cars replay from equal lap starts. The pit lane is skipped."}
           </p>
         </aside>
       </div>
+      {lane && (
+        <div className="ranking">
+          {[...names]
+            .sort((x, y) => elapsed(x, count - 1) - elapsed(y, count - 1))
+            .map((name, i, list) => (
+              <button
+                key={name}
+                aria-label={"Compare " + name}
+                className={name === focus ? "active" : ""}
+                onClick={() => {
+                  if (name === ref) setRef(focus);
+                  setFocus(name);
+                  jump(
+                    stop(name) - 1,
+                    runs[name][stop(name) - 1].frames.find(
+                      (f) => f[12] === 1,
+                    )![0] - 1,
+                  );
+                }}
+              >
+                {i + 1} · {name}
+                <small>
+                  {i
+                    ? signed(
+                        elapsed(name, count - 1) - elapsed(list[0], count - 1),
+                      )
+                    : time(elapsed(name, count - 1))}
+                </small>
+              </button>
+            ))}
+        </div>
+      )}
       <footer>
         <div className="row">
           <h2>Gap at each lap finish</h2>
@@ -339,9 +442,10 @@ function App() {
         </div>
       </footer>
       <p>
-        Dry simulation • 35°C track • M12 PPO seed {seed} • 40 kg starting fuel
-        • Wear rule changes tyres at ≥43% wear with at least five laps left. P
-        marks a stop for either strategy.
+        Dry simulation • 35°C track • M12 PPO seed {seed} •{" "}
+        {lane
+          ? "105 kg starting fuel • S soft / M medium / H hard • P marks a stop for either strategy. Guided pit route and compound performance are simulated."
+          : "40 kg starting fuel • Wear rule changes tyres at ≥43% wear with at least five laps left. P marks a stop for either strategy."}
       </p>
     </main>
   );

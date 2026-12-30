@@ -35,6 +35,8 @@
     "build:m12": "node node_modules/typescript/bin/tsc && node build.mjs --m12",
     "test:m12": "node --experimental-strip-types m12.test.mjs",
     "build:m13": "node node_modules/typescript/bin/tsc && node build.mjs --m13",
-    "test:m13": "node m13.test.mjs"
+    "test:m13": "node m13.test.mjs",
+    "test:m14": "node m14.test.mjs",
+    "build:m14": "node node_modules/typescript/bin/tsc && node build.mjs --m14"
   }
 }

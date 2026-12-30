@@ -6,7 +6,9 @@ export function formula(
   paint: number,
   ghost: boolean,
   start: number,
+  compounds = false,
 ) {
+  let stripe: T.MeshPhysicalMaterial | undefined;
   const group = new T.Group(),
     wheels: T.InstancedMesh[] = [];
   scene.add(group);
@@ -43,6 +45,7 @@ export function formula(
     const mesh =
       kind === "wheel" ? new T.InstancedMesh(g, mat, 4) : new T.Mesh(g, mat);
     if (mesh instanceof T.InstancedMesh) {
+      if (compounds && id === "gold") stripe = mat;
       wheels.push(mesh);
       mesh.frustumCulled = false;
     }
@@ -92,6 +95,7 @@ export function formula(
   const hub = new T.Object3D();
   return (row: number[], show: boolean) => {
     group.visible = show;
+    stripe?.color.setHex([0xff2836, 0xffd32d, 0xffffff][row[11]]);
     group.position.set(row[2], row[3], detailed ? 0.012 : 0.028);
     group.rotation.z = row[4];
     for (let i = 0; i < 4; i++) {

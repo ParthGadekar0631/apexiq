@@ -87,3 +87,14 @@ def test_race_ledger():
                 assert sum(float(l["lap_s"]) for l in rows) == pytest.approx(
                     float(result["total_s"]), abs=0.00003
                 )
+
+
+def test_finish_pose_interpolation():
+    from racing_lab.m14_score import crossings
+
+    frames = np.zeros((3, 13))
+    frames[0, :3] = [9.95, 6236.0, 446.0]
+    frames[1, :3] = [10.01, 6240.8, 450.8]
+    crossings(frames, [[10.0, 0.0, 0.0, 0.0, 0.0, 1]], 5790.0)
+    np.testing.assert_allclose(frames[1, :3], [10.0, 6240.0, 450.0])
+    np.testing.assert_allclose(frames[2, :3], [10.0, 450.0, 450.0])

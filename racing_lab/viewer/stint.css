@@ -265,3 +265,71 @@ em[style*="top"] {
     min-height: 270px;
   }
 }
+.race .bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(32px, 1fr));
+}
+.race .bars button div {
+  height: 36px;
+}
+.race .tyre {
+  margin: 0;
+  border: 1px solid;
+  border-radius: 6px;
+  padding: 4px;
+  font-weight: 700;
+  font-size: 11px;
+}
+.tyre0 {
+  color: #ff6458;
+}
+.tyre1 {
+  color: #ffcd51;
+}
+.tyre2 {
+  color: #fff;
+}
+.pitlinks div {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ff896a;
+}
+.pitlinks button {
+  min-height: 28px;
+}
+.race .screen {
+  min-height: clamp(320px, 43vh, 640px);
+}
+.ranking {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-top: 14px;
+}
+.ranking button {
+  flex-direction: column;
+}
+.ranking button.active {
+  box-shadow: inset 0 -3px #ff805e;
+}
+@media (min-width: 1200px) {
+  .race .bars {
+    grid-template-columns: repeat(53, 1fr);
+    gap: 2px;
+  }
+  .race .bars button {
+    font-size: 10px;
+    white-space: normal;
+  }
+  .race .bars button div {
+    height: 52px;
+  }
+}
+@media (max-width: 900px) {
+  .ranking {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

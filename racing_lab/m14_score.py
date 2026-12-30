@@ -24,6 +24,20 @@ def write(name, rows):
         writer.writerows(rows)
 
 
+def crossings(frames, summary, length):
+    """Align both copies of a wrap pose to its interpolated timing plane."""
+    for cross, _, _, _, _, end in summary:
+        j = int(end)
+        a, b = frames[j - 1], frames[j]
+        fraction = (cross - a[0]) / (b[0] - a[0])
+        if not 0 < fraction <= 1:
+            raise ValueError("Timing plane outside replay segment")
+        b[:11] = a[:11] + fraction * (b[:11] - a[:11])
+        if j + 1 < len(frames):
+            frames[j + 1] = b
+            frames[j + 1, 1] -= length
+
+
 def main():
     parser = argparse.ArgumentParser()
     for key in ["twelve", "seven", "six"]:
@@ -37,6 +51,7 @@ def main():
             reason, f, g, summary = race(sim, actor["M12"], plan)
             if reason or not np.isfinite(f).all() or not np.all(np.diff(g, axis=1) > 0):
                 raise ValueError((seed, name, reason, f[-1, :2]))
+            crossings(f, summary, sim.length)
             laps = replay(f, g, summary)
             if seed == 42:
                 runs[name] = laps

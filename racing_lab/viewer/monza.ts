@@ -27,7 +27,7 @@ function decal(label: string) {
   return tex;
 }
 
-export function circuit(scene: T.Scene, road: number[][]) {
+export function circuit(scene: T.Scene, road: number[][], lane?: number[][]) {
   let seed = 1107;
   function rand() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -119,6 +119,63 @@ export function circuit(scene: T.Scene, road: number[][]) {
     }
     return { xy, angle, beam, sign, width: Math.hypot(ax - bx, ay - by) };
   }
+  if (lane) {
+    // Build garage bays and the timing lines in the exported lane coordinates.
+    for (const [s, , , x, y, rx, ry] of lane) {
+      const angle = Math.atan2(rx, -ry);
+      function block(
+        u: number,
+        v: number,
+        z: number,
+        l: number,
+        w: number,
+        h: number,
+        c: number,
+      ) {
+        add(
+          solid,
+          x + rx * v - ry * u,
+          y + ry * v + rx * u,
+          z,
+          l,
+          w,
+          h,
+          angle,
+          c,
+        );
+      }
+      if (s === 5650 || s === 6070) {
+        block(0, 0, 0.023, 0.38, 5, 0.015, 0xffffff);
+        block(0, 3.6, 1.4, 0.12, 0.12, 2.8, 0x1d222a);
+        const sign = new T.Mesh(
+          new T.PlaneGeometry(1.65, 1),
+          new T.MeshStandardMaterial({
+            map: decal(s === 5650 ? "80" : "EXIT"),
+            side: T.DoubleSide,
+          }),
+        );
+        sign.position.set(x + rx * 3.6, y + ry * 3.6, 2.6);
+        sign.rotation.set(Math.PI / 2, 0, angle - Math.PI / 2, "ZXY");
+        scene.add(sign);
+      }
+      if (s >= 5670 && s <= 6042 && (s - 5850) % 12 === 0) {
+        const accent = s === 5850 ? 0xff4d35 : 0x224968;
+        block(0, 15, 4.6, 12, 12, 9.2, 0xc3c6c9);
+        block(0, 8.94, 2, 11.4, 0.1, 4, 0x20232b);
+        block(0, 8.94, 6.9, 11.9, 0.14, 3.15, 0x344c60);
+        block(0, 8.5, 4.6, 12, 2, 1, accent);
+        block(0, 14, 9.4, 12, 14, 0.4, 0xe3e8ec);
+        for (const u of [-4, -2, 0, 2, 4])
+          block(u, 8.82, 7, 0.085, 0.12, 3.3, 0xabaeb0);
+        if (s === 5850) {
+          block(4.4, 5, 0.026, 0.18, 3, 0.012, 0xffcb28);
+          block(2, 8.4, 2.2, 0.18, 0.18, 4.4, 0xa7aaad);
+          block(2, 6.6, 4, 0.22, 3.6, 0.22, 0xff633c);
+          block(2, 5, 3.71, 0.4, 0.7, 0.4, 0x212535);
+        }
+      }
+    }
+  }
   // Mesh fences with repeated fine wire and opaque posts.
   const wire = document.createElement("canvas");
   wire.width = wire.height = 64;
@@ -145,6 +202,7 @@ export function circuit(scene: T.Scene, road: number[][]) {
     const pos: number[] = [],
       uv: number[] = [];
     for (let s = Math.max(432, road[0][0]); s <= road.at(-1)![0] - 4; s += 4) {
+      if (lane && side < 0 && s > 5410) continue;
       const { beam, xy, angle } = station(s, side);
       beam(0, 6.53, 2.1, 0.094, 0.094, 2.8, 0x515a61);
       const a = xy(0, 6.53),
@@ -280,6 +338,7 @@ export function circuit(scene: T.Scene, road: number[][]) {
   }
   for (let s = 480; s < road.at(-1)![0] - 150; s += 80) {
     const side = s % 160 === 0 ? 1 : -1;
+    if (lane && side < 0 && s > 5410) continue;
     station(s, side).sign(
       s % 240 ? "MONZA" : "APEXIQ",
       5.87,
